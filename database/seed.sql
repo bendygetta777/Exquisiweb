@@ -7,9 +7,10 @@ TRUNCATE TABLE platillo;
 TRUNCATE TABLE usuario;
 SET FOREIGN_KEY_CHECKS = 1;
 
--- Test users for each system role (passwords use placeholder hash strings)
+-- Test users for each system role (cashier and admin still use placeholder hash strings)
+-- Client test user: real bcrypt hash of the test password "Cliente123"
 INSERT INTO usuario (nombre, tipo_usuario, telefono, correo, contrasena) VALUES
-  ('Cliente Prueba', 'cliente', '4491000001', 'cliente@exquisiweb.com', '$2b$10$placeholderhashcliente000000000000000000000000000'),
+  ('Cliente Prueba', 'cliente', '4491000001', 'cliente@exquisiweb.com', '$2a$10$1J0vFzBTaqNQhiX8hVde/uvaKnYPI.MX8DjFUH9SDP7xuc6WpigyS'),
   ('Cajero Prueba', 'cajero', '4491000002', 'cajero@exquisiweb.com', '$2b$10$placeholderhashcajero0000000000000000000000000000'),
   ('Administrador Prueba', 'administrador', '4491000003', 'admin@exquisiweb.com', '$2b$10$placeholderhashadmin00000000000000000000000000000');
 
