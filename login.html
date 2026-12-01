@@ -29,7 +29,9 @@
         <ul class="main-nav__list">
           <li class="main-nav__item"><a href="index.html" class="main-nav__link">Inicio</a></li>
           <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú</a></li>
-          <li class="main-nav__item"><a href="login.html" class="main-nav__link main-nav__link--active">Login</a></li>
+          <!-- Login is replaced by the session state (name + logout) from js/auth.js -->
+          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link main-nav__link--active">Login</a></li>
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
         </ul>
         <a href="menu.html" class="main-nav__cta button button--primary">Hacer pre-pedido</a>
       </nav>
@@ -50,21 +52,19 @@
           CHANGE: Added action="index.html" to the form element.
           WHY: Redirects the user to the home page (index.html) once they submit the login credentials.
         -->
-        <form class="login__form" action="index.html" method="POST">
+        <!-- js/auth.js validates the fields and submits to POST /api/auth/login; the action is a no-JS fallback -->
+        <form class="login__form" action="/api/auth/login" method="POST" novalidate>
           <div class="login__group">
-            <label for="username" class="login__label">Correo electrónico o Usuario</label>
-            <input type="text" id="username" name="username" class="login__input" placeholder="ejemplo@correo.com" required>
+            <label for="username" class="login__label">Correo electrónico</label>
+            <input type="email" id="username" name="username" class="login__input" placeholder="ejemplo@correo.com" autocomplete="username" required>
           </div>
 
           <div class="login__group">
             <label for="password" class="login__label">Contraseña</label>
-            <input type="password" id="password" name="password" class="login__input" placeholder="••••••••" required>
+            <input type="password" id="password" name="password" class="login__input" placeholder="••••••••" autocomplete="current-password" required>
           </div>
 
-          <!--
-            CHANGE: Added a message area for the login result.
-            WHY: js/login.js shows "access granted" or the generic invalid-credentials error here.
-          -->
+          <!-- Message area for inline validation and server errors, filled by js/auth.js -->
           <p class="login__message" role="alert" aria-live="polite" hidden></p>
 
           <div class="login__actions">
@@ -114,7 +114,8 @@
     </div>
   </footer>
 
-  <!-- CHANGE: Load the login script. WHY: Sends credentials to /api/auth/login and redirects to the catalog. -->
-  <script src="js/login.js" defer></script>
+  <!-- Cart counter plus the shared session navbar (js/cart.js imports js/auth.js internally) -->
+  <script type="module" src="js/cart.js"></script>
+  <script type="module" src="js/auth.js"></script>
 </body>
 </html>

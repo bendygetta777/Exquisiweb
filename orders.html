@@ -23,7 +23,9 @@
           <li class="main-nav__item"><a href="index.html" class="main-nav__link">Inicio</a></li>
           <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú</a></li>
           <li class="main-nav__item"><a href="orders.html" class="main-nav__link main-nav__link--active">Mis Pedidos</a></li>
-          <li class="main-nav__item"><a href="login.html" class="main-nav__link">Login</a></li>
+          <!-- Session state (name + logout) filled by js/auth.js -->
+          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
         </ul>
         <a href="menu.html" class="main-nav__cta button button--primary">Hacer pre-pedido</a>
       </nav>
@@ -39,25 +41,13 @@
           <p class="orders__description">Consulta en qué etapa se encuentra tu orden para recogerla a tiempo.</p>
         </header>
 
-        <!--
-          CHANGE: Added order progress card displaying current status steps.
-          WHY: Lets students track pre-order progress from pending to ready for pickup.
-        -->
-        <article class="orders__card" aria-label="Estado del pedido EXQ-101">
-          <div class="orders__top">
-            <div>
-              <h2 class="orders__folio">Pedido #EXQ-101</h2>
-              <p class="orders__meta">2x Tacos de guisado, 1x Burrito especial — Total: $115.00 MXN</p>
-            </div>
-            <span class="orders__status orders__status--active">En preparación</span>
-          </div>
+        <!-- js/orders.js renders the local order history inside this container -->
+        <div id="lista-pedidos"></div>
 
-          <ol class="orders__steps">
-            <li class="orders__step orders__step--done">Pendiente / Comprobante recibido</li>
-            <li class="orders__step orders__step--current">En preparación</li>
-            <li class="orders__step">Listo para recoger</li>
-          </ol>
-        </article>
+        <div id="orders-empty" class="login__message" hidden>
+          <p>Todavía no tienes pedidos guardados en este navegador.</p>
+          <a href="menu.html" class="menu-intro__link">Ir al menú para hacer tu primer pre-pedido</a>
+        </div>
       </div>
     </section>
   </main>
@@ -93,5 +83,7 @@
     </div>
   </footer>
 
+  <!-- Order history; imports cart.js (counter + session navbar) and auth.js -->
+  <script type="module" src="js/orders.js"></script>
 </body>
 </html>

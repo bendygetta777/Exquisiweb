@@ -6,7 +6,8 @@
   <meta name="description" content="Catálogo de platillos disponibles en Exquisi-Web para clientes registrados.">
   <meta name="author" content="Equipo Exquisi-Web">
   <title>Catálogo | Exquisi-Web</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <!-- Absolute path: this file lives in views/ but is served at the /catalogo URL -->
+  <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body class="page page--menu">
 
@@ -17,16 +18,19 @@
   -->
   <header class="site-header">
     <div class="site-header__container">
-      <a href="index.html" class="site-header__brand">
-        <img src="img/logo.png" alt="Logo de Exquisi-Web" class="site-header__logo">
+      <a href="/index.html" class="site-header__brand">
+        <img src="/img/logo.png" alt="Logo de Exquisi-Web" class="site-header__logo">
         <span class="site-header__name">Exquisi-Web</span>
       </a>
 
       <nav class="main-nav" aria-label="Navegación principal">
         <ul class="main-nav__list">
-          <li class="main-nav__item"><a href="index.html" class="main-nav__link">Inicio</a></li>
-          <li class="main-nav__item"><a href="catalogo" class="main-nav__link main-nav__link--active">Catálogo</a></li>
+          <li class="main-nav__item"><a href="/index.html" class="main-nav__link">Inicio</a></li>
+          <li class="main-nav__item"><a href="/catalogo" class="main-nav__link main-nav__link--active">Catálogo</a></li>
+          <li class="main-nav__item"><a href="/menu.html" class="main-nav__link">Menú</a></li>
           <li class="main-nav__item"><a href="#contacto" class="main-nav__link">Contacto</a></li>
+          <li class="main-nav__item" id="nav-sesion"></li>
+          <li class="main-nav__item"><a href="/checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
         </ul>
       </nav>
     </div>
@@ -41,12 +45,35 @@
         <p class="menu-intro__description">
           Estos son los alimentos disponibles en este momento. Elige tus favoritos.
         </p>
-        <p class="menu-intro__description catalog-status" role="status" aria-live="polite">Cargando catálogo...</p>
+        <p class="menu-intro__description catalog-status" data-catalogo-status role="status" aria-live="polite">Cargando catálogo...</p>
       </div>
     </section>
 
-    <!-- ===== LIVE CATALOG (filled by js/catalogo.js from /api/menu) ===== -->
+    <!-- ===== LIVE CATALOG (filled by js/menu.js from /api/menu) ===== -->
     <div id="catalogo"></div>
+
+    <!-- ===== CART PANEL (rendered by js/cart.js) ===== -->
+    <section id="carrito-panel" class="menu-category" aria-labelledby="carrito-title">
+      <div class="menu-category__container">
+        <header class="menu-category__header">
+          <h2 id="carrito-title" class="menu-category__title">Tu carrito</h2>
+          <p class="menu-category__description">Revisa tus platillos antes de continuar al checkout.</p>
+        </header>
+
+        <p id="carrito-vacio" class="menu-category__description">Tu carrito está vacío. Agrega platillos del catálogo.</p>
+        <ul id="carrito-items" class="menu-list"></ul>
+
+        <div class="checkout__total">
+          <span>Subtotal</span>
+          <strong id="carrito-subtotal">$0.00</strong>
+        </div>
+
+        <div class="checkout__actions">
+          <button type="button" id="carrito-vaciar" class="button button--secondary" data-carrito-vaciar>Vaciar carrito</button>
+          <a id="carrito-checkout" href="/checkout.html" class="button button--primary">Ir al checkout</a>
+        </div>
+      </div>
+    </section>
 
   </main>
 
@@ -62,8 +89,8 @@
       <nav class="site-footer__section footer-nav" aria-label="Navegación del pie de página">
         <h2 class="site-footer__title">Enlaces</h2>
         <ul class="footer-nav__list">
-          <li class="footer-nav__item"><a href="index.html" class="footer-nav__link">Inicio</a></li>
-          <li class="footer-nav__item"><a href="catalogo" class="footer-nav__link">Catálogo</a></li>
+          <li class="footer-nav__item"><a href="/index.html" class="footer-nav__link">Inicio</a></li>
+          <li class="footer-nav__item"><a href="/catalogo" class="footer-nav__link">Catálogo</a></li>
         </ul>
       </nav>
 
@@ -83,6 +110,6 @@
     </div>
   </footer>
 
-  <script src="js/catalogo.js" defer></script>
+  <script type="module" src="/js/menu.js"></script>
 </body>
 </html>

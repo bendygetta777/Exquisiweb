@@ -28,7 +28,9 @@
           <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú</a></li>
           <li class="main-nav__item"><a href="orders.html" class="main-nav__link">Mis Pedidos</a></li>
           <li class="main-nav__item"><a href="admin.html" class="main-nav__link">Admin</a></li>
-          <li class="main-nav__item"><a href="login.html" class="main-nav__link">Login</a></li>
+          <!-- Session state (name + logout) filled by js/auth.js -->
+          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
         </ul>
         <a href="checkout.html" class="main-nav__cta button button--primary">Checkout</a>
       </nav>
@@ -51,23 +53,14 @@
           -->
           <aside class="checkout__summary" aria-label="Resumen del pedido">
             <h2 class="checkout__subtitle">Resumen de tu pedido</h2>
-            <ul class="checkout__items">
-              <li class="checkout__item">
-                <span>2x Tacos de guisado</span>
-                <strong>$60.00 MXN</strong>
-              </li>
-              <li class="checkout__item">
-                <span>1x Burrito especial</span>
-                <strong>$55.00 MXN</strong>
-              </li>
-              <li class="checkout__item">
-                <span>1x Mollettes gratinados</span>
-                <strong>$45.00 MXN</strong>
-              </li>
-            </ul>
+            <!-- Empty-cart notice: js/checkout.js keeps the submit button disabled meanwhile -->
+            <p id="checkout-vacio" class="login__message login__message--error" hidden>
+              Tu carrito está vacío. <a href="menu.html" class="menu-intro__link">Agrega platillos del menú</a> para continuar.
+            </p>
+            <ul class="checkout__items" id="checkout-items"></ul>
             <div class="checkout__total">
               <span>Total a pagar</span>
-              <strong>$160.00 MXN</strong>
+              <strong id="checkout-total">$0.00 MXN</strong>
             </div>
           </aside>
 
@@ -75,32 +68,69 @@
             CHANGE: Added payment form with cash/transfer options and 5-minute transfer receipt notice.
             WHY: Fulfills checkout acceptance criteria for payment methods and receipt upload window.
           -->
-          <form class="checkout__form" action="orders.html" method="GET">
+          <form class="checkout__form" id="form-checkout" action="orders.html" method="GET" novalidate>
+            <!-- Inline errors and confirmations from js/checkout.js -->
+            <p id="checkout-alert" class="login__message login__message--error" role="alert" hidden></p>
+
             <fieldset class="checkout__fieldset">
               <legend class="checkout__legend">Método de pago</legend>
 
               <label class="checkout__radio-option">
-                <input type="radio" name="payment_method" value="efectivo" required>
+                <input type="radio" id="pago-efectivo" name="payment_method" value="efectivo" required>
                 <span>Efectivo en barra (pagas al recoger)</span>
               </label>
 
               <label class="checkout__radio-option">
-                <input type="radio" name="payment_method" value="transferencia" checked required>
+                <input type="radio" id="pago-transferencia" name="payment_method" value="transferencia" required>
                 <span>Transferencia bancaria</span>
               </label>
+
+              <!-- Shown after the countdown expires and the customer switches to cash -->
+              <p id="aviso-bloqueo" class="login__message" hidden>
+                Elegiste efectivo en barra para esta compra: la transferencia quedó bloqueada. Puedes confirmar tu pedido en efectivo.
+              </p>
             </fieldset>
+
+            <div class="checkout__group login__group">
+              <label for="nombre-recoge" class="checkout__label login__label">Nombre de quien recoge</label>
+              <input type="text" id="nombre-recoge" name="nombre_recoge" class="checkout__input login__input" maxlength="80" autocomplete="name" placeholder="Nombre completo" required>
+            </div>
 
             <div class="checkout__notice" role="note">
               <strong>Importante (ventana de 5 minutos):</strong> Si eliges transferencia, sube tu comprobante dentro de los primeros <strong>5 minutos</strong> posteriores a realizar tu pre-pedido para evitar la cancelación automática.
             </div>
 
-            <div class="checkout__group">
-              <label for="receipt" class="checkout__label">Comprobante de transferencia (imagen o PDF)</label>
-              <input type="file" id="receipt" name="receipt" accept="image/*,.pdf" class="checkout__input">
+            <p id="temporizador-panel" class="checkout__notice" role="timer" aria-live="polite" hidden>
+              Tiempo restante para subir tu comprobante: <strong id="temporizador">05:00</strong>
+            </p>
+
+            <section id="datos-bancarios" aria-label="Datos bancarios para la transferencia" hidden>
+              <h2 class="checkout__subtitle">Datos para la transferencia</h2>
+              <ul class="checkout__items">
+                <li class="checkout__item"><span>Banco</span><strong>BBVA</strong></li>
+                <li class="checkout__item"><span>Cuenta</span><strong>0123 4567 8901 2345</strong></li>
+                <li class="checkout__item"><span>CLABE</span><strong>0123 4567 8901 2345 67</strong></li>
+                <li class="checkout__item"><span>Titular</span><strong>Exquisi-Web</strong></li>
+                <li class="checkout__item"><span>Referencia</span><strong id="referencia-pedido">—</strong></li>
+              </ul>
+            </section>
+
+            <div class="checkout__group" id="comprobante-group" hidden>
+              <label for="receipt" class="checkout__label login__label">Comprobante de transferencia (JPG, JPEG, PNG, WEBP o PDF)</label>
+              <input type="file" id="receipt" name="receipt" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" class="checkout__input login__input">
             </div>
 
-            <div class="checkout__actions">
-              <button type="submit" class="button button--primary checkout__submit">Confirmar pre-pedido</button>
+            <!-- Expired window: only these two actions remain available -->
+            <div id="aviso-expirado" class="login__message login__message--error" role="alert" hidden>
+              <p>El tiempo para subir tu comprobante terminó y no hay prórroga.</p>
+              <div class="checkout__actions">
+                <button type="button" id="btn-cambiar-efectivo" class="button button--secondary">Cambiar a efectivo en barra</button>
+                <button type="button" id="btn-cancelar-pedido" class="button button--secondary">Cancelar pedido y salir</button>
+              </div>
+            </div>
+
+            <div class="checkout__actions" id="checkout-actions">
+              <button type="submit" class="button button--primary checkout__submit" disabled>Confirmar pre-pedido</button>
             </div>
           </form>
         </div>
@@ -140,5 +170,7 @@
     </div>
   </footer>
 
+  <!-- Checkout logic; imports cart.js (counter + session navbar) and auth.js -->
+  <script type="module" src="js/checkout.js"></script>
 </body>
 </html>
