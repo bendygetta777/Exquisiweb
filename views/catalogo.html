@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Catálogo de platillos disponibles en Exquisi-Web para clientes registrados.">
+  <meta name="author" content="Equipo Exquisi-Web">
+  <title>Catálogo | Exquisi-Web</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page page--menu">
+
+  <!-- ===== HEADER ===== -->
+  <!--
+    CHANGE: Created the client catalog page served only to authenticated clients.
+    WHY: Shows the live list of available dishes after login, reusing the menu page layout.
+  -->
+  <header class="site-header">
+    <div class="site-header__container">
+      <a href="index.html" class="site-header__brand">
+        <img src="img/logo.png" alt="Logo de Exquisi-Web" class="site-header__logo">
+        <span class="site-header__name">Exquisi-Web</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <ul class="main-nav__list">
+          <li class="main-nav__item"><a href="index.html" class="main-nav__link">Inicio</a></li>
+          <li class="main-nav__item"><a href="catalogo" class="main-nav__link main-nav__link--active">Catálogo</a></li>
+          <li class="main-nav__item"><a href="#contacto" class="main-nav__link">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+
+    <!-- ===== CATALOG HEADER ===== -->
+    <section class="menu-intro">
+      <div class="menu-intro__container">
+        <h1 class="menu-intro__title">Catálogo disponible</h1>
+        <p class="menu-intro__description">
+          Estos son los alimentos disponibles en este momento. Elige tus favoritos.
+        </p>
+        <p class="menu-intro__description catalog-status" role="status" aria-live="polite">Cargando catálogo...</p>
+      </div>
+    </section>
+
+    <!-- ===== LIVE CATALOG (filled by js/catalogo.js from /api/menu) ===== -->
+    <div id="catalogo"></div>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="contacto" class="site-footer">
+    <div class="site-footer__container">
+
+      <section class="site-footer__section site-footer__about">
+        <h2 class="site-footer__title">Exquisi-Web</h2>
+        <p class="site-footer__text">Pre-pedidos en línea de tacos, burritos y mollettes.</p>
+      </section>
+
+      <nav class="site-footer__section footer-nav" aria-label="Navegación del pie de página">
+        <h2 class="site-footer__title">Enlaces</h2>
+        <ul class="footer-nav__list">
+          <li class="footer-nav__item"><a href="index.html" class="footer-nav__link">Inicio</a></li>
+          <li class="footer-nav__item"><a href="catalogo" class="footer-nav__link">Catálogo</a></li>
+        </ul>
+      </nav>
+
+      <section class="site-footer__section site-footer__contact">
+        <h2 class="site-footer__title">Contacto</h2>
+        <address class="site-footer__address">
+          <p class="site-footer__text">Dirección: por definir</p>
+          <p class="site-footer__text">Teléfono: <a href="tel:+520000000000" class="site-footer__link">por definir</a></p>
+          <p class="site-footer__text">Correo: <a href="mailto:contacto@exquisiweb.com" class="site-footer__link">contacto@exquisiweb.com</a></p>
+        </address>
+      </section>
+
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__copyright">&copy; 2026 Exquisi-Web. Proyecto escolar ITEL. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="js/catalogo.js" defer></script>
+</body>
+</html>

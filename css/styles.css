@@ -387,6 +387,26 @@ a {
   padding: 14px;
 }
 
+/* Login result message (set by js/login.js) */
+.login__message {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  border: 1.5px solid var(--border-light);
+}
+
+.login__message--error {
+  color: var(--brand-hover);
+  border-color: var(--brand);
+  background-color: rgba(200, 75, 25, 0.08);
+}
+
+.login__message--success {
+  color: var(--text-dark);
+  background-color: var(--bg-main);
+}
+
 /* Menu page */
 .menu-intro {
   padding: 48px 24px 32px;

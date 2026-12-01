@@ -61,6 +61,12 @@
             <input type="password" id="password" name="password" class="login__input" placeholder="••••••••" required>
           </div>
 
+          <!--
+            CHANGE: Added a message area for the login result.
+            WHY: js/login.js shows "access granted" or the generic invalid-credentials error here.
+          -->
+          <p class="login__message" role="alert" aria-live="polite" hidden></p>
+
           <div class="login__actions">
             <button type="submit" class="login__button button button--secondary">Entrar</button>
           </div>
@@ -108,5 +114,7 @@
     </div>
   </footer>
 
+  <!-- CHANGE: Load the login script. WHY: Sends credentials to /api/auth/login and redirects to the catalog. -->
+  <script src="js/login.js" defer></script>
 </body>
 </html>
