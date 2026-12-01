@@ -47,11 +47,11 @@
 
           <li class="main-nav__item"><a href="#contacto" class="main-nav__link">Contacto</a></li>
 
-          <!-- 
-            CHANGE: Added the "Login" link to the main navigation menu list.
-            WHY: Allows users to seamlessly access the new login page from the home view.
-          -->
-          <li class="main-nav__item"><a href="login.html" class="main-nav__link">Login</a></li>
+          <!-- Login is replaced by the session state (name + logout) from js/auth.js -->
+          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
+
+          <!-- Cart counter, kept in sync by js/cart.js on every page -->
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
 
         </ul>
         <a href="checkout.html" class="main-nav__cta button button--primary">Checkout</a>
@@ -123,43 +123,10 @@
           <p class="products__description">Conoce lo que preparamos para ti.</p>
         </header>
 
-        <div class="products__grid">
-          <article class="product-card">
-            <img src="img/tacos.jpg" alt="Plato de tacos" class="product-card__image" loading="lazy">
-            <div class="product-card__body">
-              <h3 class="product-card__title">Tacos</h3>
-              <p class="product-card__text">Tortilla recién hecha con tus guisados favoritos.</p>
-              <a href="#" class="product-card__link button button--secondary">Ver opciones</a>
-            </div>
-          </article>
+        <p class="products__description" data-catalogo-status role="status" aria-live="polite"></p>
 
-          <article class="product-card">
-            <img src="img/burritos.jpg" alt="Burritos" class="product-card__image" loading="lazy">
-            <div class="product-card__body">
-              <h3 class="product-card__title">Burritos</h3>
-              <p class="product-card__text">Tortilla de harina bien rellena, ideal para llenarte.</p>
-              <a href="#" class="product-card__link button button--secondary">Ver opciones</a>
-            </div>
-          </article>
-
-          <article class="product-card">
-            <img src="img/mollettes.jpg" alt="Mollettes con queso gratinado" class="product-card__image" loading="lazy">
-            <div class="product-card__body">
-              <h3 class="product-card__title">Mollettes</h3>
-              <p class="product-card__text">Bolillo con frijoles, queso gratinado y tus ingredientes extra.</p>
-              <a href="#" class="product-card__link button button--secondary">Ver opciones</a>
-            </div>
-          </article>
-
-          <article class="product-card">
-            <img src="img/combo-exquisi.jpg" alt="Platillo de enchiladas con pollo deshebrado" class="product-card__image" loading="lazy">
-            <div class="product-card__body">
-              <h3 class="product-card__title">Extras</h3>
-              <p class="product-card__text">Complementa tu pedido con bebidas y acompañamientos.</p>
-              <a href="#" class="product-card__link button button--secondary">Ver opciones</a>
-            </div>
-          </article>
-        </div>
+        <!-- Featured dishes loaded from GET /api/menu by js/menu.js (one per type, local images) -->
+        <div class="products__grid" id="destacados"></div>
       </div>
     </section>
 
@@ -199,5 +166,6 @@
     </div>
   </footer>
 
+  <script type="module" src="js/menu.js"></script>
 </body>
 </html>

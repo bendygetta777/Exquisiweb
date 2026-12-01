@@ -24,6 +24,9 @@
           <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú</a></li>
           <li class="main-nav__item"><a href="orders.html" class="main-nav__link">Pedidos</a></li>
           <li class="main-nav__item"><a href="admin.html" class="main-nav__link main-nav__link--active">Admin</a></li>
+          <!-- Session state (name + logout) filled by js/auth.js -->
+          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
         </ul>
         <a href="menu.html" class="main-nav__cta button button--secondary">Ver menú público</a>
       </nav>
@@ -165,5 +168,8 @@
     </div>
   </footer>
 
+  <!-- Shared navbar: cart counter plus session state (js/cart.js imports js/auth.js) -->
+  <script type="module" src="js/cart.js"></script>
+  <script type="module" src="js/auth.js"></script>
 </body>
 </html>

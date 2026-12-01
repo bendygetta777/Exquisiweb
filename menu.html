@@ -24,7 +24,9 @@
           <li class="main-nav__item"><a href="index.html#caracteristicas" class="main-nav__link">Características</a></li>
           <li class="main-nav__item"><a href="menu.html" class="main-nav__link main-nav__link--active">Menú</a></li>
           <li class="main-nav__item"><a href="#contacto" class="main-nav__link">Contacto</a></li>
-          <li class="main-nav__item"><a href="login.html" class="main-nav__link">Login</a></li>
+          <!-- Login is replaced by the session state (name + logout) from js/auth.js -->
+          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
         </ul>
         <a href="#tacos" class="main-nav__cta button button--primary">Hacer pre-pedido</a>
       </nav>
@@ -40,6 +42,7 @@
         <p class="menu-intro__description">
           Elige tus favoritos y haz tu pre-pedido con hasta 20 minutos de anticipación.
         </p>
+        <p class="menu-intro__description" data-catalogo-status role="status" aria-live="polite">Cargando catálogo...</p>
         <nav class="menu-intro__nav" aria-label="Categorías del menú">
           <ul class="menu-intro__list">
             <li class="menu-intro__item"><a href="#tacos" class="menu-intro__link">Tacos</a></li>
@@ -52,10 +55,8 @@
     </section>
 
     <!--
-      CHANGE: Filled in the base prices of every category (tacos, burritos, mollettes and extras).
-      WHY: The placeholder values gave no price reference; these match the platillo.precio
-           rows loaded by database/seed.sql. This page is the public static menu, so the prices are
-           written by hand here; the logged-in catalog at /catalogo reads them live from the database.
+      CHANGE: The lists below are filled by js/menu.js from GET /api/menu.
+      WHY: Prices and availability are no longer hardcoded; guests and logged-in users see the live catalog.
     -->
 
     <!-- ===== TACOS ===== -->
@@ -67,29 +68,7 @@
         </header>
         <img src="img/tacos.jpg" alt="Plato de tacos" class="menu-category__image" loading="lazy">
 
-        <ul class="menu-list">
-          <li class="menu-item">
-            <div class="menu-item__info">
-              <h3 class="menu-item__name">Taco de guisado</h3>
-              <p class="menu-item__description">Descripción por definir.</p>
-            </div>
-            <span class="menu-item__price">$18.00</span>
-          </li>
-          <li class="menu-item">
-            <div class="menu-item__info">
-              <h3 class="menu-item__name">Taco de carne</h3>
-              <p class="menu-item__description">Descripción por definir.</p>
-            </div>
-            <span class="menu-item__price">$22.00</span>
-          </li>
-          <li class="menu-item">
-            <div class="menu-item__info">
-              <h3 class="menu-item__name">Orden de tacos</h3>
-              <p class="menu-item__description">Descripción por definir.</p>
-            </div>
-            <span class="menu-item__price">$55.00</span>
-          </li>
-        </ul>
+        <ul class="menu-list" data-lista-tipo="taco"></ul>
       </div>
     </section>
 
@@ -102,22 +81,7 @@
         </header>
         <img src="img/burritos.jpg" alt="Burritos" class="menu-category__image" loading="lazy">
 
-        <ul class="menu-list">
-          <li class="menu-item">
-            <div class="menu-item__info">
-              <h3 class="menu-item__name">Burrito sencillo</h3>
-              <p class="menu-item__description">Descripción por definir.</p>
-            </div>
-            <span class="menu-item__price">$45.00</span>
-          </li>
-          <li class="menu-item">
-            <div class="menu-item__info">
-              <h3 class="menu-item__name">Burrito especial</h3>
-              <p class="menu-item__description">Descripción por definir.</p>
-            </div>
-            <span class="menu-item__price">$60.00</span>
-          </li>
-        </ul>
+        <ul class="menu-list" data-lista-tipo="burrito"></ul>
       </div>
     </section>
 
@@ -130,22 +94,7 @@
         </header>
         <img src="img/mollettes.jpg" alt="Mollettes con queso gratinado" class="menu-category__image" loading="lazy">
 
-        <ul class="menu-list">
-          <li class="menu-item">
-            <div class="menu-item__info">
-              <h3 class="menu-item__name">Mollete sencillo</h3>
-              <p class="menu-item__description">Descripción por definir.</p>
-            </div>
-            <span class="menu-item__price">$30.00</span>
-          </li>
-          <li class="menu-item">
-            <div class="menu-item__info">
-              <h3 class="menu-item__name">Mollete especial</h3>
-              <p class="menu-item__description">Descripción por definir.</p>
-            </div>
-            <span class="menu-item__price">$42.00</span>
-          </li>
-        </ul>
+        <ul class="menu-list" data-lista-tipo="mollete"></ul>
       </div>
     </section>
 
@@ -158,22 +107,30 @@
         </header>
         <img src="img/combo-exquisi.jpg" alt="Platillo de enchiladas con pollo deshebrado" class="menu-category__image" loading="lazy">
 
-        <ul class="menu-list">
-          <li class="menu-item">
-            <div class="menu-item__info">
-              <h3 class="menu-item__name">Bebida</h3>
-              <p class="menu-item__description">Descripción por definir.</p>
-            </div>
-            <span class="menu-item__price">$20.00</span>
-          </li>
-          <li class="menu-item">
-            <div class="menu-item__info">
-              <h3 class="menu-item__name">Acompañamiento</h3>
-              <p class="menu-item__description">Descripción por definir.</p>
-            </div>
-            <span class="menu-item__price">$25.00</span>
-          </li>
-        </ul>
+        <ul class="menu-list" data-lista-tipo="extra"></ul>
+      </div>
+    </section>
+
+    <!-- ===== CART PANEL (rendered by js/cart.js) ===== -->
+    <section id="carrito-panel" class="menu-category" aria-labelledby="carrito-title">
+      <div class="menu-category__container">
+        <header class="menu-category__header">
+          <h2 id="carrito-title" class="menu-category__title">Tu carrito</h2>
+          <p class="menu-category__description">Revisa tus platillos antes de continuar al checkout.</p>
+        </header>
+
+        <p id="carrito-vacio" class="menu-category__description">Tu carrito está vacío. Agrega platillos del menú.</p>
+        <ul id="carrito-items" class="menu-list"></ul>
+
+        <div class="checkout__total">
+          <span>Subtotal</span>
+          <strong id="carrito-subtotal">$0.00</strong>
+        </div>
+
+        <div class="checkout__actions">
+          <button type="button" id="carrito-vaciar" class="button button--secondary" data-carrito-vaciar>Vaciar carrito</button>
+          <a id="carrito-checkout" href="checkout.html" class="button button--primary">Ir al checkout</a>
+        </div>
       </div>
     </section>
 
@@ -213,5 +170,6 @@
     </div>
   </footer>
 
+  <script type="module" src="js/menu.js"></script>
 </body>
 </html>
