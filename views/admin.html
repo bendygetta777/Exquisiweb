@@ -23,7 +23,7 @@
           <li class="main-nav__item"><a href="index.html" class="main-nav__link">Inicio</a></li>
           <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú</a></li>
           <li class="main-nav__item"><a href="orders.html" class="main-nav__link">Pedidos</a></li>
-          <li class="main-nav__item"><a href="admin.html" class="main-nav__link main-nav__link--active">Admin</a></li>
+         <li class="main-nav__item"><a href="/admin" class="main-nav__link main-nav__link--active">Admin</a></li>
           <!-- Session state (name + logout) filled by js/auth.js -->
           <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
           <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
@@ -43,57 +43,45 @@
         </header>
 
         <!--
-          CHANGE: Added orders and receipt review table with status controls.
-          WHY: Enables cafeteria staff to verify payments, approve orders, and update preparation stages.
+         CHANGE: Filter values now match the order states saved in the database.
+          CHANGE: Replaced the hard-coded example rows with an empty table filled by admin.js,
+                  and added a status filter, refresh and logout buttons.
+          WHY: Staff must see real orders with their dishes and update their status.
         -->
+        <!-- Orders list: filled by admin.js from /api/staff/orders (staff session required) -->
         <section class="admin__section" aria-labelledby="pedidos-admin-title">
-          <h2 id="pedidos-admin-title" class="admin__subtitle">Pre-órdenes entrantes</h2>
+          <div class="admin__toolbar">
+            <h2 id="pedidos-admin-title" class="admin__subtitle">Pedidos entrantes</h2>
+            <div class="admin__toolbar-actions">
+              <label for="filter-status" class="admin__label">Filtrar</label>
+              <select id="filter-status" class="admin__select">
+                <option value="">Todos</option>
+                                <option value="Pendiente">Pendiente</option>
+                <option value="En preparación">En preparación</option>
+                <option value="Listo">Listo</option>
+                <option value="Entregado">Entregado</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+              <button type="button" id="refresh" class="button button--secondary admin__btn-small">Actualizar lista</button>
+              <button type="button" id="logout" class="button button--secondary admin__btn-small">Cerrar sesión</button>
+            </div>
+          </div>
+          <p id="admin-message" class="admin__message" role="status" aria-live="polite" hidden></p>
 
           <div class="admin__table-wrapper">
             <table class="admin__table">
               <thead>
                 <tr>
                   <th>Folio</th>
-                  <th>Alumno</th>
-                  <th>Detalle</th>
-                  <th>Comprobante</th>
+                  <th>Recoge / Cliente</th>
+                  <th>Platillos</th>
+                  <th>Pago</th>
                   <th>Estado</th>
                   <th>Acción</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>#EXQ-101</td>
-                  <td>Juan Pérez</td>
-                  <td>2x Tacos, 1x Burrito ($115)</td>
-                  <td><a href="#comprobante-101" class="admin__link">Ver comprobante</a></td>
-                  <td>
-                    <select class="admin__select" aria-label="Estado del pedido EXQ-101">
-                      <option value="pendiente" selected>Pendiente</option>
-                      <option value="preparacion">En preparación</option>
-                      <option value="listo">Listo</option>
-                    </select>
-                  </td>
-                  <td>
-                    <button type="button" class="button button--primary admin__btn-small">Aprobar</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>#EXQ-102</td>
-                  <td>Luis Martínez</td>
-                  <td>1x Mollettes, 1x Agua ($65)</td>
-                  <td><span class="admin__badge">Efectivo en barra</span></td>
-                  <td>
-                    <select class="admin__select" aria-label="Estado del pedido EXQ-102">
-                      <option value="pendiente">Pendiente</option>
-                      <option value="preparacion" selected>En preparación</option>
-                      <option value="listo">Listo</option>
-                    </select>
-                  </td>
-                  <td>
-                    <button type="button" class="button button--secondary admin__btn-small">Actualizar</button>
-                  </td>
-                </tr>
+              <tbody id="orders-body">
+                <tr><td colspan="6">Cargando pedidos...</td></tr>
               </tbody>
             </table>
           </div>
@@ -171,5 +159,7 @@
   <!-- Shared navbar: cart counter plus session state (js/cart.js imports js/auth.js) -->
   <script type="module" src="js/cart.js"></script>
   <script type="module" src="js/auth.js"></script>
+    <!-- CHANGE: Loads the staff panel script (protected route, only staff can download it). -->
+  <script src="/js/admin.js"></script>
 </body>
 </html>

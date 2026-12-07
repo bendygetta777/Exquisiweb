@@ -1,5 +1,6 @@
 // Centralised API layer: every request shares the same credentials, error handling and response parsing.
-// Order endpoints do not exist yet in the backend, so orders are persisted in localStorage for now.
+// CHANGE: Orders are now saved in the database through POST /api/orders (the old localStorage-only storage is gone).
+// localStorage only remembers the orders made in this browser so guests can follow their status.
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const ORDERS_STORAGE_KEY = 'exquisiweb.ordenes';
@@ -17,14 +18,16 @@ export class ApiError extends Error {
 // Single entry point for fetch: cookies always travel with the request and failures become ApiError
 async function apiFetch(path, { method = 'GET', body, headers, ...options } = {}) {
   let response;
+  // CHANGE: FormData (receipt upload) is sent as-is; the browser sets the multipart header by itself.
+  const esFormData = typeof FormData !== 'undefined' && body instanceof FormData;
 
   try {
     response = await fetch(path, {
       method,
       credentials: 'include',
       cache: 'no-store',
-      headers: body === undefined ? headers : { ...JSON_HEADERS, ...headers },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined || esFormData ? headers : { ...JSON_HEADERS, ...headers },
+      body: body === undefined ? undefined : (esFormData ? body : JSON.stringify(body)),
       ...options
     });
   } catch {
@@ -105,17 +108,6 @@ function guardarOrdenes(ordenes) {
   }
 }
 
-// Only receipt metadata is stored: the file itself never reaches localStorage
-function normalizarComprobante(comprobante) {
-  if (!comprobante) return null;
-
-  return {
-    nombre: String(comprobante.nombre ?? '').slice(0, 120),
-    tipo: String(comprobante.tipo ?? '').slice(0, 80),
-    tamano: Number(comprobante.tamano) || 0
-  };
-}
-
 function normalizarArticulos(articulos) {
   if (!Array.isArray(articulos) || articulos.length === 0) {
     throw new ApiError('Tu carrito está vacío; agrega platillos antes de confirmar el pedido.');
@@ -135,9 +127,9 @@ function normalizarArticulos(articulos) {
   });
 }
 
-// crearPedido() is ready to be swapped for POST /api/orders once the backend exposes it:
-// return apiFetch('/api/orders', { method: 'POST', body: datosPedido });
-export function crearPedido(datosPedido = {}) {
+// CHANGE: crearPedido() sends the order (with the receipt file) to POST /api/orders.
+// WHY: The order must reach the database (tables ordenes and detalle_orden) so the admin can see it in /admin.
+export async function crearPedido(datosPedido = {}) {
   const articulos = normalizarArticulos(datosPedido.articulos);
   const nombreRecoge = String(datosPedido.nombre_recoge ?? '').trim();
   const metodoPago = String(datosPedido.metodo_pago ?? '');
@@ -149,33 +141,60 @@ export function crearPedido(datosPedido = {}) {
     throw new ApiError('Selecciona un método de pago válido.');
   }
 
-  const ordenes = leerOrdenes();
-  const subtotal = Number(articulos.reduce((suma, articulo) => suma + articulo.subtotal, 0).toFixed(2));
+  const formData = new FormData();
+  formData.append('nombre_recoge', nombreRecoge);
+  formData.append('metodo_pago', metodoPago);
+  if (datosPedido.folio) formData.append('folio', String(datosPedido.folio));
+  formData.append('items', JSON.stringify(articulos.map((a) => ({ id_platillo: a.id_platillo, cantidad: a.cantidad }))));
+  if (metodoPago === 'transferencia' && datosPedido.archivo) {
+    formData.append('comprobante', datosPedido.archivo);
+  }
+
+  const data = await apiFetch('/api/orders', { method: 'POST', body: formData });
+  const creado = data?.orden || {};
+
+  // Remember the order in this browser (guests have no account to list their orders from)
   const pedido = {
-    folio: datosPedido.folio && !ordenes.some((orden) => orden.folio === datosPedido.folio)
-      ? String(datosPedido.folio)
-      : generarFolio(ordenes),
-    fecha_hora: new Date().toISOString(),
-    canal: 'web',
-    estado: 'Pendiente',
-    articulos,
-    subtotal,
-    total: subtotal,
+    folio: String(creado.folio || datosPedido.folio || ''),
+    fecha_hora: creado.fecha_hora || new Date().toISOString(),
+    estado: creado.estado || 'Pendiente',
+    articulos: articulos.map((a) => ({ nombre: a.nombre, cantidad: a.cantidad })),
+    total: Number(creado.total) || articulos.reduce((suma, a) => suma + a.subtotal, 0),
     metodo_pago: metodoPago,
     nombre_recoge: nombreRecoge,
-    comprobante: normalizarComprobante(datosPedido.comprobante),
-    origen: 'local'
+    tiene_comprobante: metodoPago === 'transferencia'
   };
-
-  ordenes.push(pedido);
-  guardarOrdenes(ordenes);
-
+  try {
+    guardarOrdenes([pedido, ...leerOrdenes()].slice(0, 20));
+  } catch {
+    // The order already exists on the server; losing the local copy is not critical
+  }
   return pedido;
 }
 
-// obtenerOrdenes() will call GET /api/orders when it exists; for now it reads the local copy
-export function obtenerOrdenes() {
-  return leerOrdenes()
-    .slice()
-    .sort((a, b) => String(b.fecha_hora).localeCompare(String(a.fecha_hora)));
+// CHANGE: obtenerOrdenes() reads the real orders: GET /api/orders/mine for a logged-in student;
+//         guests get the orders made in this browser, with their status refreshed from the server.
+export async function obtenerOrdenes() {
+  try {
+    const data = await apiFetch('/api/orders/mine');
+    return Array.isArray(data?.ordenes) ? data.ordenes : [];
+  } catch {
+    // No student session (401) or server unreachable: fall back to this browser's own orders
+  }
+
+  const locales = leerOrdenes().filter((orden) => orden.folio);
+  if (locales.length === 0) return [];
+
+  try {
+    const folios = locales.map((orden) => orden.folio).join(',');
+    const data = await apiFetch(`/api/orders/status?folios=${encodeURIComponent(folios)}`);
+    const estados = new Map((data?.ordenes || []).map((o) => [o.folio, String(o.estado)]));
+    locales.forEach((orden) => {
+      if (estados.has(orden.folio)) orden.estado = estados.get(orden.folio);
+    });
+    guardarOrdenes(locales);
+  } catch {
+    // Keep the last known status
+  }
+  return locales;
 }

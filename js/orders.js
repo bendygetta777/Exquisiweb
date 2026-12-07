@@ -1,8 +1,18 @@
-// Order history: reads the locally stored orders and renders them newest first.
+// Order history: reads the orders from the server (students) or this browser (guests) and renders them newest first.
+// CHANGE: Status now comes from the database, so counter staff updates show up here.
 // Comments are in English; user-facing copy stays in Spanish.
 
 import { formatearPrecio } from './cart.js';
 import { obtenerOrdenes } from './api.js';
+
+// CHANGE: Status values are the ones saved in the database; each one highlights a step of the progress list.
+const ESTADOS = {
+  'Pendiente': { etiqueta: 'Pendiente', paso: 0 },
+  'En preparación': { etiqueta: 'En preparación', paso: 1 },
+  'Listo': { etiqueta: 'Listo para recoger', paso: 2 },
+  'Entregado': { etiqueta: 'Entregado', paso: 2 },
+  'Cancelado': { etiqueta: 'Cancelado', paso: -1 }
+};
 
 const dateFormatter = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -22,14 +32,7 @@ function formatearFecha(valor) {
   return Number.isNaN(fecha.getTime()) ? String(valor ?? '') : dateFormatter.format(fecha);
 }
 
-function formatearTamano(bytes) {
-  const numero = Number(bytes) || 0;
-  if (numero <= 0) return '';
-  if (numero < 1024) return `${numero} B`;
-  if (numero < 1024 * 1024) return `${(numero / 1024).toFixed(1)} KB`;
-  return `${(numero / (1024 * 1024)).toFixed(1)} MB`;
-}
-
+// Kept for the transfer receipt label; steps are highlighted from the order status
 function crearPaso(texto, activo) {
   return crearElemento('li', activo ? 'orders__step orders__step--current' : 'orders__step', texto);
 }
@@ -42,33 +45,30 @@ function crearTarjeta(orden) {
   const total = Number(orden?.total ?? orden?.subtotal) || 0;
   const esTransferencia = orden?.metodo_pago === 'transferencia';
   const metodo = esTransferencia ? 'Transferencia bancaria' : 'Efectivo en barra';
-  const estado = orden?.estado || 'Pendiente';
+  const infoEstado = ESTADOS[orden?.estado] || ESTADOS['Pendiente'];
+  const estado = infoEstado.etiqueta;
 
   const tarjeta = crearElemento('article', 'orders__card');
   tarjeta.setAttribute('aria-label', `Estado del pedido ${orden?.folio || 'sin folio'}`);
 
   const info = crearElemento('div');
   info.append(
-    crearElemento('h2', 'orders__folio', `Pedido #${orden?.folio || 'sin folio'}`),
+    crearElemento('h2', 'orders__folio', `Pedido ${orden?.folio || 'sin folio'}`),
     crearMeta(`${resumen} — Total: ${formatearPrecio(total)}`),
     crearMeta(`Recoge: ${orden?.nombre_recoge || 'Sin nombre'} · Pago: ${metodo}`),
     crearMeta(formatearFecha(orden?.fecha_hora))
   );
 
-  const comprobante = orden?.comprobante;
-  if (comprobante?.nombre) {
-    const tamano = formatearTamano(comprobante.tamano);
-    info.append(crearMeta(`Comprobante: ${comprobante.nombre}${tamano ? ` (${tamano})` : ''}`));
-  }
+  if (orden?.tiene_comprobante) info.append(crearMeta('Comprobante de transferencia recibido'));
 
   const cabecera = crearElemento('div', 'orders__top');
   cabecera.append(info, crearElemento('span', 'orders__status orders__status--active', estado));
 
   const pasos = crearElemento('ol', 'orders__steps');
   pasos.append(
-    crearPaso(`Pendiente / ${esTransferencia ? 'Comprobante recibido' : 'Pago en barra'}`, true),
-    crearPaso('En preparación', false),
-    crearPaso('Listo para recoger', false)
+    crearPaso(`Pendiente / ${esTransferencia ? 'Comprobante recibido' : 'Pago en barra'}`, infoEstado.paso === 0),
+    crearPaso('En preparación', infoEstado.paso === 1),
+    crearPaso('Listo para recoger', infoEstado.paso === 2)
   );
 
   tarjeta.append(cabecera, pasos);
@@ -83,12 +83,13 @@ function ordenarPorFechaDescendente(ordenes) {
   });
 }
 
-function renderOrdenes() {
+async function renderOrdenes() {
   const lista = document.getElementById('lista-pedidos');
   if (!lista) return;
 
   const vacio = document.getElementById('orders-empty');
-  const ordenes = ordenarPorFechaDescendente(obtenerOrdenes());
+  // CHANGE: obtenerOrdenes() is asynchronous now because it queries the server.
+  const ordenes = ordenarPorFechaDescendente(await obtenerOrdenes());
 
   lista.replaceChildren(...ordenes.map(crearTarjeta));
   lista.hidden = ordenes.length === 0;
