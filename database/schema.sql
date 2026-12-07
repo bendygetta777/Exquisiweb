@@ -8,6 +8,10 @@ USE exquisiweb;
 -- Drop existing tables in reverse dependency order
 SET FOREIGN_KEY_CHECKS = 0;
 
+-- CHANGE: Drop the new order tables first (they depend on usuario and platillo).
+DROP TABLE IF EXISTS detalle_orden;
+DROP TABLE IF EXISTS ordenes;
+
 DROP TABLE IF EXISTS comprobante;
 DROP TABLE IF EXISTS metodo_pago;
 DROP TABLE IF EXISTS personalizacion;
@@ -19,11 +23,12 @@ DROP TABLE IF EXISTS usuario;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- System users: clients, cashiers, and administrators
+-- System users: clients and administrators
 CREATE TABLE usuario (
   id_usuario INT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL,
-  tipo_usuario ENUM('cliente', 'cajero', 'administrador') NOT NULL,
+   -- CHANGE: tipo_usuario renamed to rol and reduced to the two roles used by the app (admin = cafeteria staff).
+  rol ENUM('cliente', 'admin') NOT NULL DEFAULT 'cliente',
   telefono VARCHAR(15) NOT NULL,
   correo VARCHAR(120) NOT NULL UNIQUE,
   contrasena VARCHAR(255) NOT NULL
@@ -40,6 +45,39 @@ CREATE TABLE platillo (
   CONSTRAINT chk_platillo_precio CHECK (precio > 0),
   CONSTRAINT chk_platillo_tiempo CHECK (tiempo_preparacion > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- CHANGE: New orders table. Accepts guest orders (id_usuario NULL) and registered students.
+-- WHY: Staff must see every order with pickup name, payment method, receipt and status.
+CREATE TABLE ordenes (
+  id_orden INT AUTO_INCREMENT PRIMARY KEY,
+  folio VARCHAR(30) NOT NULL UNIQUE,
+  id_usuario INT NULL,
+  nombre_recoge VARCHAR(80) NOT NULL,
+  metodo_pago ENUM('efectivo', 'transferencia') NOT NULL,
+  comprobante_ruta VARCHAR(255) NULL,
+  total DECIMAL(10, 2) NOT NULL,
+  estado ENUM('Pendiente', 'En preparación', 'Listo', 'Entregado', 'Cancelado') NOT NULL DEFAULT 'Pendiente',
+  fecha_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ordenes_usuario
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- CHANGE: Dishes requested in each order; price is copied so later menu changes do not alter old orders.
+CREATE TABLE detalle_orden (
+  id_detalle INT AUTO_INCREMENT PRIMARY KEY,
+  id_orden INT NOT NULL,
+  id_platillo INT NOT NULL,
+  cantidad INT NOT NULL,
+  precio_unitario DECIMAL(10, 2) NOT NULL,
+  subtotal DECIMAL(10, 2) NOT NULL,
+  CONSTRAINT fk_detalle_orden_orden
+    FOREIGN KEY (id_orden) REFERENCES ordenes(id_orden)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_detalle_orden_platillo
+    FOREIGN KEY (id_platillo) REFERENCES platillo(id_platillo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- Daily cash register closing summary
 CREATE TABLE corte_caja (
@@ -59,7 +97,7 @@ CREATE TABLE pedido (
   id_usuario INT NULL,
   id_corte INT NULL,
   fecha_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  canal ENUM('web', 'presencial') NOT NULL,
+   canal ENUM('web', 'presencial') NOT NULL,
   estado ENUM('pendiente', 'pagado', 'en_preparacion', 'listo', 'entregado', 'cancelado') NOT NULL DEFAULT 'pendiente',
   total DECIMAL(8,2) NOT NULL DEFAULT 0.00,
   tiempo_estimado TINYINT NOT NULL,
