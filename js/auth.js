@@ -40,10 +40,14 @@ function guardarUsuarioSesion(usuario) {
   }
 }
 
-// No POST /api/auth/logout endpoint exists in src/routes yet; the httpOnly session cookie
-// can only be destroyed by the server. When it is added, call it here before clearing storage:
-// fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).
-export function cerrarSesion() {
+// CHANGE: Logout now also destroys the server session (POST /api/auth/logout), not only the browser state.
+// WHY: The session cookie is httpOnly, so only the server can close it; otherwise staff stay logged in.
+export async function cerrarSesion() {
+  try {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+  } catch {
+    // Offline: the local state is still cleared below
+  }
   try {
     sessionStorage.removeItem(SESSION_STORAGE_KEY);
   } catch {
@@ -164,11 +168,11 @@ function iniciarFormularioLogin() {
   });
 }
 
-document.addEventListener('click', (event) => {
+document.addEventListener('click', async (event) => {
   if (!event.target.closest('[data-nav-logout]')) return;
 
   event.preventDefault();
-  cerrarSesion();
+  await cerrarSesion();
   window.location.assign(GUEST_PAGE);
 });
 

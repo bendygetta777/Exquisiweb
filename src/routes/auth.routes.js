@@ -33,7 +33,9 @@ function validateCredentials(body) {
   return { correo, contrasena };
 }
 
-// POST /api/auth/login - verify client credentials and open a session
+// CHANGE: Login no longer filters by role, so admins can log in too (the redirect below depends on `rol`).
+// WHY: Cafeteria staff need a session to reach the order panel.
+// POST /api/auth/login - verify credentials (clients and staff) and open a session
 router.post('/login', async (req, res, next) => {
   const credentials = validateCredentials(req.body);
   if (credentials.error) {
@@ -43,9 +45,9 @@ router.post('/login', async (req, res, next) => {
   try {
     // Parameterized query: user input never becomes part of the SQL text
     const [rows] = await pool.execute(
-      `SELECT id_usuario, nombre, tipo_usuario, contrasena
+            `SELECT id_usuario, nombre, rol, contrasena
          FROM usuario
-        WHERE correo = ? AND tipo_usuario = 'cliente'
+        WHERE correo = ? 
         LIMIT 1`,
       [credentials.correo]
     );
@@ -65,7 +67,8 @@ router.post('/login', async (req, res, next) => {
       req.session.user = {
         id_usuario: user.id_usuario,
         nombre: user.nombre,
-        tipo_usuario: user.tipo_usuario
+               // CHANGE: The session keeps the role as `rol` ('cliente' or 'admin'); requireAdmin checks it.
+        rol: user.rol
       };
       req.session.save((saveErr) => {
         if (saveErr) {
@@ -75,7 +78,8 @@ router.post('/login', async (req, res, next) => {
           ok: true,
           message: 'Acceso concedido.',
           user: { nombre: user.nombre },
-          redirect: '/catalogo'
+                  // CHANGE: Admins go to /admin, clients go to /catalogo.
+          redirect: user.rol === 'admin' ? '/admin' : '/catalogo'
         });
       });
     });
@@ -83,5 +87,19 @@ router.post('/login', async (req, res, next) => {
     return next(err);
   }
 });
+
+// CHANGE: Added logout endpoint.
+// WHY: Lets staff close their session from the admin panel.
+// POST /api/auth/logout - destroy the session
+router.post('/logout', (req, res, next) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return next(err);
+    }
+    res.clearCookie('exquisiweb.sid');
+    return res.json({ ok: true });
+  });
+});
+
 
 export default router;

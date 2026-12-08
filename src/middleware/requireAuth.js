@@ -1,6 +1,7 @@
+// CHANGE: The session now stores `rol` (cliente or admin) instead of tipo_usuario.
 // Allow the request only when an authenticated client session exists
 function hasClientSession(req) {
-  return Boolean(req.session && req.session.user && req.session.user.tipo_usuario === 'cliente');
+  return Boolean(req.session && req.session.user && req.session.user.rol === 'cliente');
 }
 
 // Guard for JSON API routes: reject with 401 when there is no session

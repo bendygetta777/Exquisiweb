@@ -10,7 +10,7 @@ import {
   obtenerSubtotal,
   vaciarCarrito
 } from './cart.js';
-import { crearPedido, generarFolio, obtenerOrdenes } from './api.js';
+import { crearPedido, generarFolio } from './api.js';
 import { obtenerUsuarioSesion } from './auth.js';
 
 const TRANSFER_WINDOW_MS = 5 * 60 * 1000;
@@ -314,7 +314,8 @@ function validarFormulario() {
   return null;
 }
 
-function confirmarPedido(event) {
+// CHANGE: confirmarPedido is async now; it sends the order and the receipt file to the server.
+ async function confirmarPedido(event) {
   event.preventDefault();
   limpiarAlerta();
 
@@ -327,21 +328,18 @@ function confirmarPedido(event) {
 
   const metodo = dom.form.elements.payment_method.value;
   const file = metodo === 'transferencia' ? dom.receipt.files?.[0] : null;
-  const comprobante = file
-    ? { nombre: file.name, tipo: file.type, tamano: file.size }
-    : null;
 
   const textoBoton = dom.submit.textContent;
   dom.submit.disabled = true;
   dom.submit.textContent = 'Guardando...';
 
   try {
-    crearPedido({
+    await crearPedido({
       folio,
       articulos: obtenerCarrito(),
       nombre_recoge: dom.nombre.value.trim(),
       metodo_pago: metodo,
-      comprobante
+      archivo: file
     });
 
     detenerTemporizador();
@@ -363,7 +361,8 @@ function prellenarNombre() {
 }
 
 function guardarReferencia() {
-  folio = generarFolio(obtenerOrdenes());
+    // CHANGE: The reference is generated without reading local orders; the server saves it with the order.
+  folio = generarFolio();
   dom.referencia.textContent = folio;
 }
 
