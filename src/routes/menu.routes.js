@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import pool from '../config/db.js';
+import * as menuController from '../controllers/menu.controller.js';
 
 const router = Router();
 
@@ -29,5 +30,8 @@ router.get('/', async (req, res, next) => {
     return next(err);
   }
 });
+
+// CHANGE: Added controller function to handle the menu listing logic.
+router.get('/', menuController.listarMenu); 
 
 export default router;

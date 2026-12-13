@@ -14,7 +14,10 @@ import { crearPedido, generarFolio } from './api.js';
 import { obtenerUsuarioSesion } from './auth.js';
 
 const TRANSFER_WINDOW_MS = 5 * 60 * 1000;
+const MIN_NAME_LENGTH = 3;
 const MAX_NAME_LENGTH = 80;
+const NAME_PATTERN = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ'.\-\s]+$/;
+const HAS_LETTER_PATTERN = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/;
 const ALLOWED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'pdf']);
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 

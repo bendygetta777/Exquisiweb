@@ -4,6 +4,9 @@
 import { iniciarSesion } from './api.js';
 
 const SESSION_STORAGE_KEY = 'exquisiweb.usuario';
+const CART_STORAGE_KEY = 'exquisiweb.carrito';
+const ORDERS_STORAGE_KEY = 'exquisiweb.ordenes';
+const CHECKOUT_STORAGE_PREFIX = 'exquisiweb.checkout.';
 const LOGIN_PAGE = '/login.html';
 const GUEST_PAGE = '/menu.html';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,6 +43,26 @@ function guardarUsuarioSesion(usuario) {
   }
 }
 
+function limpiarAlmacenamientoCliente() {
+  try {
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    Object.keys(sessionStorage)
+      .filter((key) => key.startsWith(CHECKOUT_STORAGE_PREFIX))
+      .forEach((key) => sessionStorage.removeItem(key));
+  } catch {
+    // Ignore unavailable sessionStorage
+  }
+
+  try {
+    localStorage.removeItem(CART_STORAGE_KEY);
+    localStorage.removeItem(ORDERS_STORAGE_KEY);
+  } catch {
+    // Ignore unavailable localStorage
+  }
+}
+
+// Destroys the server session cookie and clears shared-browser storage
+
 // CHANGE: Logout now also destroys the server session (POST /api/auth/logout), not only the browser state.
 // WHY: The session cookie is httpOnly, so only the server can close it; otherwise staff stay logged in.
 export async function cerrarSesion() {
@@ -53,6 +76,8 @@ export async function cerrarSesion() {
   } catch {
     // Ignore unavailable storage
   }
+  renderNavSesion();
+  limpiarAlmacenamientoCliente();
   renderNavSesion();
 }
 

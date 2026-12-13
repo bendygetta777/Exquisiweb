@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import pool from '../config/db.js';
+import { validateAuth } from '../middleware/validateAuth.js';
+import * as authController from '../controllers/auth.controller.js';
 
 const router = Router();
 
@@ -101,5 +103,8 @@ router.post('/logout', (req, res, next) => {
   });
 });
 
+// CHANGE: Added validateAuth middleware to check email and password before hitting the controller.
+router.post('/login', validateAuth, authController.login);
+router.post('/logout', authController.logout);
 
 export default router;

@@ -10,6 +10,8 @@ import multer from 'multer';
 import pool from '../config/db.js';
 import { RECEIPTS_DIR } from '../config/uploads.js';
 import { requireAuthApi } from '../middleware/requireAuth.js';
+import { validateOrder } from '../middleware/validateOrder.js';
+import * as ordersController from '../controllers/orders.controller.js';  // CHANGE: Import the orders controller to handle order creation and retrieval.
 
 const router = Router();
 
@@ -27,7 +29,13 @@ const upload = multer({
     filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}${RECEIPT_TYPES[file.mimetype] || ''}`)
   }),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
-  fileFilter: (req, file, cb) => cb(null, Boolean(RECEIPT_TYPES[file.mimetype]))
+  fileFilter: (req, file, cb) => {
+    const allowed = Boolean(RECEIPT_TYPES[file.mimetype]);
+    if (!allowed) {
+      req.invalidReceiptType = true;
+    }
+    cb(null, allowed);
+  }
 });
 
 // Random folio such as EXQ-7K2M9QXA
@@ -40,7 +48,7 @@ function generarFolio() {
 // POST /api/orders - record an order from a registered student (session) or a guest.
 // multipart/form-data: nombre_recoge, metodo_pago, folio (optional), items (JSON [{id_platillo, cantidad}]),
 // comprobante (JPG/PNG/WEBP/PDF, required for transfer)
-router.post('/', upload.single('comprobante'), async (req, res, next) => {
+router.post('/', upload.single('comprobante'), validateOrder, ordersController.crearOrden, async (req, res, next) => {
   const nombreRecoge = typeof req.body.nombre_recoge === 'string' ? req.body.nombre_recoge.trim() : '';
   const metodoPago = req.body.metodo_pago;
   // The checkout page shows a folio before sending; use it when valid, otherwise create one here
@@ -139,7 +147,7 @@ router.post('/', upload.single('comprobante'), async (req, res, next) => {
 });
 
 // GET /api/orders/mine - order history of the logged-in student, newest first
-router.get('/mine', requireAuthApi, async (req, res, next) => {
+router.get('/mine', requireAuthApi, ordersController.listarMisOrdenes, async (req, res, next) => {
   try {
     const [rows] = await pool.execute(
       `SELECT o.id_orden, o.folio, o.nombre_recoge, o.metodo_pago, o.comprobante_ruta, o.total, o.estado, o.fecha_hora,
@@ -178,7 +186,7 @@ router.get('/mine', requireAuthApi, async (req, res, next) => {
 
 // GET /api/orders/status?folios=EXQ-AAA,EXQ-BBB - current status only, no personal data.
 // Guests have no account, so their browser remembers the folios and asks for the status.
-router.get('/status', async (req, res, next) => {
+router.get('/status', ordersController.consultarEstadoOrdenes,async (req, res, next) => {
   const folios = String(req.query.folios || '')
     .split(',')
     .filter((folio) => FOLIO_PATTERN.test(folio))
