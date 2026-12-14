@@ -7,11 +7,12 @@ import { obtenerOrdenes } from './api.js';
 
 // CHANGE: Status values are the ones saved in the database; each one highlights a step of the progress list.
 const ESTADOS = {
-  'Pendiente': { etiqueta: 'Pendiente', paso: 0 },
-  'En preparación': { etiqueta: 'En preparación', paso: 1 },
-  'Listo': { etiqueta: 'Listo para recoger', paso: 2 },
-  'Entregado': { etiqueta: 'Entregado', paso: 2 },
-  'Cancelado': { etiqueta: 'Cancelado', paso: -1 }
+  // CHANGE: "modificador" is a presentation-only BEM suffix used by css/styles.css to color the status badge.
+  'Pendiente': { etiqueta: 'Pendiente', paso: 0, modificador: 'pendiente' },
+  'En preparación': { etiqueta: 'En preparación', paso: 1, modificador: 'preparacion' },
+  'Listo': { etiqueta: 'Listo para recoger', paso: 2, modificador: 'listo' },
+  'Entregado': { etiqueta: 'Entregado', paso: 2, modificador: 'entregado' },
+  'Cancelado': { etiqueta: 'Cancelado', paso: -1, modificador: 'cancelado' }
 };
 
 const dateFormatter = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
@@ -62,7 +63,7 @@ function crearTarjeta(orden) {
   if (orden?.tiene_comprobante) info.append(crearMeta('Comprobante de transferencia recibido'));
 
   const cabecera = crearElemento('div', 'orders__top');
-  cabecera.append(info, crearElemento('span', 'orders__status orders__status--active', estado));
+  cabecera.append(info, crearElemento('span', `orders__status orders__status--active orders__status--${infoEstado.modificador}`, estado));
 
   const pasos = crearElemento('ol', 'orders__steps');
   pasos.append(

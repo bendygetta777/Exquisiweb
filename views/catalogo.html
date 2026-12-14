@@ -23,14 +23,22 @@
         <span class="site-header__name">Exquisi-Web</span>
       </a>
 
+      <!--
+        CHANGE: Unified navigation plus a CSS-only mobile menu (hidden checkbox + label).
+        WHY: Same links on every view and no extra JavaScript to open the menu on phones.
+      -->
+      <input type="checkbox" id="nav-toggle" class="main-nav__toggle" aria-label="Mostrar u ocultar el menú de navegación">
+      <label for="nav-toggle" class="main-nav__burger" aria-hidden="true"><span class="main-nav__burger-bar"></span></label>
+
       <nav class="main-nav" aria-label="Navegación principal">
         <ul class="main-nav__list">
           <li class="main-nav__item"><a href="/index.html" class="main-nav__link">Inicio</a></li>
-          <li class="main-nav__item"><a href="/catalogo" class="main-nav__link main-nav__link--active">Catálogo</a></li>
-          <li class="main-nav__item"><a href="/menu.html" class="main-nav__link">Menú</a></li>
-          <li class="main-nav__item"><a href="#contacto" class="main-nav__link">Contacto</a></li>
-          <li class="main-nav__item" id="nav-sesion"></li>
-          <li class="main-nav__item"><a href="/checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
+          <li class="main-nav__item"><a href="/menu.html" class="main-nav__link main-nav__link--active">Menú</a></li>
+          <li class="main-nav__item"><a href="/orders.html" class="main-nav__link">Mis Pedidos</a></li>
+          <!-- Cart counter, kept in sync by js/cart.js -->
+          <li class="main-nav__item"><a href="/checkout.html" class="main-nav__link main-nav__link--cart">Carrito <span class="main-nav__badge" data-carrito-contador>0</span></a></li>
+          <!-- Session state (name + logout) filled by js/auth.js -->
+          <li class="main-nav__item main-nav__item--session" id="nav-sesion"></li>
         </ul>
       </nav>
     </div>
@@ -53,14 +61,14 @@
     <div id="catalogo"></div>
 
     <!-- ===== CART PANEL (rendered by js/cart.js) ===== -->
-    <section id="carrito-panel" class="menu-category" aria-labelledby="carrito-title">
+    <section id="carrito-panel" class="menu-category cart-panel" aria-labelledby="carrito-title">
       <div class="menu-category__container">
         <header class="menu-category__header">
           <h2 id="carrito-title" class="menu-category__title">Tu carrito</h2>
           <p class="menu-category__description">Revisa tus platillos antes de continuar al checkout.</p>
         </header>
 
-        <p id="carrito-vacio" class="menu-category__description">Tu carrito está vacío. Agrega platillos del catálogo.</p>
+        <p id="carrito-vacio" class="menu-category__description empty-state empty-state--cart">Tu carrito está vacío. Agrega platillos del catálogo.</p>
         <ul id="carrito-items" class="menu-list"></ul>
 
         <div class="checkout__total">
@@ -68,7 +76,7 @@
           <strong id="carrito-subtotal">$0.00</strong>
         </div>
 
-        <div class="checkout__actions">
+        <div class="checkout__actions cart-panel__actions">
           <button type="button" id="carrito-vaciar" class="button button--secondary" data-carrito-vaciar>Vaciar carrito</button>
           <a id="carrito-checkout" href="/checkout.html" class="button button--primary">Ir al checkout</a>
         </div>
@@ -90,7 +98,11 @@
         <h2 class="site-footer__title">Enlaces</h2>
         <ul class="footer-nav__list">
           <li class="footer-nav__item"><a href="/index.html" class="footer-nav__link">Inicio</a></li>
-          <li class="footer-nav__item"><a href="/catalogo" class="footer-nav__link">Catálogo</a></li>
+          <li class="footer-nav__item"><a href="/menu.html" class="footer-nav__link">Menú</a></li>
+          <li class="footer-nav__item"><a href="/orders.html" class="footer-nav__link">Mis Pedidos</a></li>
+          <li class="footer-nav__item"><a href="/checkout.html" class="footer-nav__link">Carrito</a></li>
+          <!-- CHANGE: Staff access moved from the public navbar to a discreet footer link. -->
+          <li class="footer-nav__item"><a href="/admin" class="footer-nav__link footer-nav__link--muted">Admin</a></li>
         </ul>
       </nav>
 
