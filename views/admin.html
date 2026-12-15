@@ -54,7 +54,7 @@
                   and added a status filter, refresh and logout buttons.
           WHY: Staff must see real orders with their dishes and update their status.
         -->
-        <!-- Orders list: filled by admin.js from /api/staff/orders (staff session required) -->
+        <!-- Orders list: filled by admin.js from /api/admin/orders (admin session required) -->
         <section class="admin__section" aria-labelledby="pedidos-admin-title">
           <div class="admin__toolbar">
             <h2 id="pedidos-admin-title" class="admin__subtitle">Pedidos entrantes</h2>
@@ -100,7 +100,7 @@
         <section class="admin__section" aria-labelledby="menu-admin-title">
           <h2 id="menu-admin-title" class="admin__subtitle">Gestión de menú</h2>
 
-          <form class="admin__menu-form" action="menu.html" method="GET">
+          <form class="admin__menu-form" id="menu-form" novalidate>
             <div class="admin__form-row">
               <div class="admin__group">
                 <label for="dish-name" class="admin__label">Nombre del platillo</label>
@@ -108,8 +108,23 @@
               </div>
 
               <div class="admin__group">
+                <label for="dish-type" class="admin__label">Categoría</label>
+                <select id="dish-type" name="dish_type" class="admin__select" required>
+                  <option value="taco">Taco</option>
+                  <option value="burrito">Burrito</option>
+                  <option value="mollete">Mollete</option>
+                  <option value="extra">Extra</option>
+                </select>
+              </div>
+
+              <div class="admin__group">
                 <label for="dish-price" class="admin__label">Precio (MXN)</label>
                 <input type="number" id="dish-price" name="dish_price" min="1" step="0.5" class="admin__input" placeholder="45" required>
+              </div>
+
+              <div class="admin__group">
+                <label for="dish-prep-time" class="admin__label">Tiempo de preparación (min)</label>
+                <input type="number" id="dish-prep-time" name="dish_prep_time" min="1" max="120" step="1" class="admin__input" placeholder="5" required>
               </div>
 
               <div class="admin__group">
@@ -125,6 +140,24 @@
               <button type="submit" class="button button--primary">Guardar platillo</button>
             </div>
           </form>
+
+          <div class="admin__table-wrapper">
+            <table class="admin__table admin__table--menu">
+              <thead>
+                <tr>
+                  <th>Platillo</th>
+                  <th>Categoría</th>
+                  <th>Precio</th>
+                  <th>Tiempo</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="menu-admin-body">
+                <tr><td colspan="6">Cargando menú...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
     </section>

@@ -1,5 +1,6 @@
 // Validation middleware for order creation requests; cleans up uploaded temp files on rejection
 import fs from 'node:fs';
+import { validateReceiptSignature } from '../utils/fileSignature.js';
 
 const PAYMENT_METHODS = ['efectivo', 'transferencia'];
 const MIN_NAME_LENGTH = 3;
@@ -68,6 +69,14 @@ export async function validateOrder(req, res, next) {
 
   if (metodoPago === 'transferencia' && !req.file) {
     return fail('Sube el comprobante de transferencia (JPG, PNG, WEBP o PDF de hasta 5 MB).');
+  }
+
+  // Verify the real file bytes match the declared image/PDF type
+  if (metodoPago === 'transferencia' && req.file) {
+    const validSignature = await validateReceiptSignature(req.file.path, req.file.mimetype);
+    if (!validSignature) {
+      return fail('El contenido del archivo no corresponde a una imagen JPG, PNG, WEBP o PDF válida.');
+    }
   }
 
   // Cash orders do not use a transfer receipt; remove any file sent by mistake

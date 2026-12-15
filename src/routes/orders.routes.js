@@ -9,6 +9,7 @@ import multer from 'multer';
 import { RECEIPTS_DIR } from '../config/uploads.js';
 import { requireAuthApi } from '../middleware/requireAuth.js';
 import { validateOrder } from '../middleware/validateOrder.js';
+import { orderLimiter, statusLimiter } from '../middleware/rateLimiters.js';
 import * as ordersController from '../controllers/orders.controller.js';
 
 const router = Router();
@@ -26,7 +27,7 @@ const upload = multer({
     destination: RECEIPTS_DIR,
     filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}${RECEIPT_TYPES[file.mimetype] || ''}`)
   }),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 8, fieldSize: 4 * 1024, parts: 12 },
   fileFilter: (req, file, cb) => {
     const allowed = Boolean(RECEIPT_TYPES[file.mimetype]);
     if (!allowed) {
@@ -36,8 +37,9 @@ const upload = multer({
   }
 });
 
-router.post('/', upload.single('comprobante'), validateOrder, ordersController.crearOrden);
+// Rate limit before multer so rejected requests never write files to disk
+router.post('/', orderLimiter, upload.single('comprobante'), validateOrder, ordersController.crearOrden);
 router.get('/mine', requireAuthApi, ordersController.listarMisOrdenes);
-router.get('/status', ordersController.consultarEstadoOrdenes);
+router.get('/status', statusLimiter, ordersController.consultarEstadoOrdenes);
 
 export default router;
