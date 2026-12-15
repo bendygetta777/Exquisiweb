@@ -22,18 +22,23 @@
         <span class="site-header__name">Exquisi-Web</span>
       </a>
 
+      <!--
+        CHANGE: Unified navigation plus a CSS-only mobile menu (hidden checkbox + label).
+        WHY: Same links on every view and no extra JavaScript to open the menu on phones.
+      -->
+      <input type="checkbox" id="nav-toggle" class="main-nav__toggle" aria-label="Mostrar u ocultar el menú de navegación">
+      <label for="nav-toggle" class="main-nav__burger" aria-hidden="true"><span class="main-nav__burger-bar"></span></label>
+
       <nav class="main-nav" aria-label="Navegación principal">
         <ul class="main-nav__list">
           <li class="main-nav__item"><a href="index.html" class="main-nav__link">Inicio</a></li>
           <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú</a></li>
           <li class="main-nav__item"><a href="orders.html" class="main-nav__link">Mis Pedidos</a></li>
-        <!-- CHANGE: Admin link now points to the protected /admin route instead of admin.html. -->
-          <li class="main-nav__item"><a href="admin" class="main-nav__link">Admin</a></li>
+          <!-- Cart counter, kept in sync by js/cart.js -->
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link main-nav__link--cart">Carrito <span class="main-nav__badge" data-carrito-contador>0</span></a></li>
           <!-- Session state (name + logout) filled by js/auth.js -->
-          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
-          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
+          <li class="main-nav__item main-nav__item--session" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
         </ul>
-        <a href="checkout.html" class="main-nav__cta button button--primary">Checkout</a>
       </nav>
     </div>
   </header>
@@ -55,8 +60,8 @@
           <aside class="checkout__summary" aria-label="Resumen del pedido">
             <h2 class="checkout__subtitle">Resumen de tu pedido</h2>
             <!-- Empty-cart notice: js/checkout.js keeps the submit button disabled meanwhile -->
-            <p id="checkout-vacio" class="login__message login__message--error" hidden>
-              Tu carrito está vacío. <a href="menu.html" class="menu-intro__link">Agrega platillos del menú</a> para continuar.
+            <p id="checkout-vacio" class="empty-state empty-state--cart" hidden>
+              Tu carrito está vacío. <a href="menu.html" class="empty-state__link">Agrega platillos del menú</a> para continuar.
             </p>
             <ul class="checkout__items" id="checkout-items"></ul>
             <div class="checkout__total">
@@ -87,7 +92,7 @@
               </label>
 
               <!-- Shown after the countdown expires and the customer switches to cash -->
-              <p id="aviso-bloqueo" class="login__message" hidden>
+              <p id="aviso-bloqueo" class="login__message login__message--info" hidden>
                 Elegiste efectivo en barra para esta compra: la transferencia quedó bloqueada. Puedes confirmar tu pedido en efectivo.
               </p>
             </fieldset>
@@ -97,11 +102,11 @@
               <input type="text" id="nombre-recoge" name="nombre_recoge" class="checkout__input login__input" maxlength="80" autocomplete="name" placeholder="Nombre completo" required>
             </div>
 
-            <div class="checkout__notice" role="note">
+            <div class="checkout__notice checkout__notice--warning" role="note">
               <strong>Importante (ventana de 5 minutos):</strong> Si eliges transferencia, sube tu comprobante dentro de los primeros <strong>5 minutos</strong> posteriores a realizar tu pre-pedido para evitar la cancelación automática.
             </div>
 
-            <p id="temporizador-panel" class="checkout__notice" role="timer" aria-live="polite" hidden>
+            <p id="temporizador-panel" class="checkout__notice checkout__notice--timer" role="timer" aria-live="polite" hidden>
               Tiempo restante para subir tu comprobante: <strong id="temporizador">05:00</strong>
             </p>
 
@@ -122,7 +127,8 @@
             </div>
 
             <!-- Expired window: only these two actions remain available -->
-            <div id="aviso-expirado" class="login__message login__message--error" role="alert" hidden>
+            <!-- CHANGE: checkout__modal turns this alert into a centered CSS-only overlay while it is not hidden. -->
+            <div id="aviso-expirado" class="login__message login__message--error checkout__modal" role="alert" hidden>
               <p>El tiempo para subir tu comprobante terminó y no hay prórroga.</p>
               <div class="checkout__actions">
                 <button type="button" id="btn-cambiar-efectivo" class="button button--secondary">Cambiar a efectivo en barra</button>
@@ -152,8 +158,10 @@
         <ul class="footer-nav__list">
           <li class="footer-nav__item"><a href="index.html" class="footer-nav__link">Inicio</a></li>
           <li class="footer-nav__item"><a href="menu.html" class="footer-nav__link">Menú</a></li>
-          <li class="footer-nav__item"><a href="orders.html" class="footer-nav__link">Seguimiento</a></li>
-          <li class="footer-nav__item"><a href="admin.html" class="footer-nav__link">Admin</a></li>
+          <li class="footer-nav__item"><a href="orders.html" class="footer-nav__link">Mis Pedidos</a></li>
+          <li class="footer-nav__item"><a href="checkout.html" class="footer-nav__link">Carrito</a></li>
+          <!-- CHANGE: Staff access moved from the public navbar to a discreet footer link. -->
+          <li class="footer-nav__item"><a href="/admin" class="footer-nav__link footer-nav__link--muted">Admin</a></li>
         </ul>
       </nav>
 

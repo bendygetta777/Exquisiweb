@@ -17,7 +17,7 @@ const CATEGORIAS = [
   { tipo: 'taco', title: 'Tacos', description: 'Tortilla recién hecha con tus guisados favoritos.', image: '/img/tacos.jpg', alt: 'Plato de tacos' },
   { tipo: 'burrito', title: 'Burritos', description: 'Tortilla de harina bien rellena, ideal para llenarte.', image: '/img/burritos.jpg', alt: 'Burritos' },
   { tipo: 'mollete', title: 'Mollettes', description: 'Bolillo con frijoles, queso gratinado y tus ingredientes extra.', image: '/img/mollettes.jpg', alt: 'Mollettes con queso gratinado' },
-  { tipo: 'extra', title: 'Extras', description: 'Complementa tu pedido con bebidas y acompañamientos.', image: '/img/combo-exquisi.jpg', alt: 'Platillo de enchiladas con pollo deshebrado' }
+  { tipo: 'extra', title: 'Extras', description: 'Complementa tu pedido con bebidas y acompañamientos.', image: '/img/aguas-frescas.jpg', alt: 'Platillo de enchiladas con pollo deshebrado' }
 ];
 
 const platillosPorId = new Map();

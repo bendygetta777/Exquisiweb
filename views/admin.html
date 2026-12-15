@@ -11,24 +11,30 @@
 <body class="page page--admin">
 
   <!-- ===== HEADER ===== -->
-  <header class="site-header">
+  <header class="site-header site-header--staff">
     <div class="site-header__container">
       <a href="index.html" class="site-header__brand">
         <img src="img/logo.png" alt="Logo de Exquisi-Web" class="site-header__logo">
-        <span class="site-header__name">Exquisi-Web</span>
+        <span class="site-header__name">Exquisi-Web</span> <span class="site-header__tag">Staff</span>
       </a>
+
+      <!--
+        CHANGE: Unified navigation plus a CSS-only mobile menu (hidden checkbox + label).
+        WHY: Same links on every view and no extra JavaScript to open the menu on phones.
+      -->
+      <input type="checkbox" id="nav-toggle" class="main-nav__toggle" aria-label="Mostrar u ocultar el menú de navegación">
+      <label for="nav-toggle" class="main-nav__burger" aria-hidden="true"><span class="main-nav__burger-bar"></span></label>
 
       <nav class="main-nav" aria-label="Navegación principal">
         <ul class="main-nav__list">
           <li class="main-nav__item"><a href="index.html" class="main-nav__link">Inicio</a></li>
-          <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú</a></li>
-          <li class="main-nav__item"><a href="orders.html" class="main-nav__link">Pedidos</a></li>
-         <li class="main-nav__item"><a href="/admin" class="main-nav__link main-nav__link--active">Admin</a></li>
+          <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú público</a></li>
+          <li class="main-nav__item"><a href="/admin" class="main-nav__link main-nav__link--active">Panel</a></li>
+          <!-- Cart counter, kept in sync by js/cart.js -->
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link main-nav__link--cart">Carrito <span class="main-nav__badge" data-carrito-contador>0</span></a></li>
           <!-- Session state (name + logout) filled by js/auth.js -->
-          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
-          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
+          <li class="main-nav__item main-nav__item--session" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
         </ul>
-        <a href="menu.html" class="main-nav__cta button button--secondary">Ver menú público</a>
       </nav>
     </div>
   </header>
@@ -137,8 +143,10 @@
         <ul class="footer-nav__list">
           <li class="footer-nav__item"><a href="index.html" class="footer-nav__link">Inicio</a></li>
           <li class="footer-nav__item"><a href="menu.html" class="footer-nav__link">Menú</a></li>
-          <li class="footer-nav__item"><a href="orders.html" class="footer-nav__link">Seguimiento</a></li>
-          <li class="footer-nav__item"><a href="checkout.html" class="footer-nav__link">Checkout</a></li>
+          <li class="footer-nav__item"><a href="orders.html" class="footer-nav__link">Mis Pedidos</a></li>
+          <li class="footer-nav__item"><a href="checkout.html" class="footer-nav__link">Carrito</a></li>
+          <!-- CHANGE: Staff access moved from the public navbar to a discreet footer link. -->
+          <li class="footer-nav__item"><a href="/admin" class="footer-nav__link footer-nav__link--muted">Admin</a></li>
         </ul>
       </nav>
 

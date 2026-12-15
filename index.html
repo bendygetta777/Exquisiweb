@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Asap+Sharp:ital,wght@0,100..900;1,100..900&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+  <!-- CHANGE: Google Fonts removed; css/styles.css uses the system font stack (no external requests, CSP friendly). -->
   <meta name="description" content="Exquisi-Web: haz tu pre-pedido en línea de tacos, burritos, mollettes y extras, y recógelo sin esperar.">
   <meta name="keywords" content="Exquisi-Web, tacos, burritos, mollettes, pre-pedidos, comida">
   <meta name="author" content="Equipo Exquisi-Web">
@@ -22,41 +20,23 @@
         <span class="site-header__name">Exquisi-Web</span>
       </a>
 
+      <!--
+        CHANGE: Unified navigation plus a CSS-only mobile menu (hidden checkbox + label).
+        WHY: Same links on every view and no extra JavaScript to open the menu on phones.
+      -->
+      <input type="checkbox" id="nav-toggle" class="main-nav__toggle" aria-label="Mostrar u ocultar el menú de navegación">
+      <label for="nav-toggle" class="main-nav__burger" aria-hidden="true"><span class="main-nav__burger-bar"></span></label>
+
       <nav class="main-nav" aria-label="Navegación principal">
         <ul class="main-nav__list">
-          <!-- 
-            CHANGE: Updated the Home link to explicitly point to "index.html".
-            WHY: Ensures robust file-to-file navigation instead of depending solely on internal anchor tags.
-          -->
           <li class="main-nav__item"><a href="index.html" class="main-nav__link main-nav__link--active">Inicio</a></li>
-          
-          <li class="main-nav__item"><a href="#caracteristicas" class="main-nav__link">Características</a></li>
-          
-          <!-- 
-            CHANGE: Updated the Menu link to point to "menu.html".
-            WHY: Directly connects the home page view with the dedicated menu page.
-          -->
           <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú</a></li>
-          
-          <!--
-            CHANGE: Added navigation links for checkout, order tracking, and cafeteria admin views.
-            WHY: Lets users navigate directly to the new workflow screens from the home page.
-          -->
           <li class="main-nav__item"><a href="orders.html" class="main-nav__link">Mis Pedidos</a></li>
-        <!-- CHANGE: Admin link now points to the protected /admin route instead of admin.html. -->
-          <li class="main-nav__item"><a href="admin" class="main-nav__link">Admin</a></li>
-
-          <li class="main-nav__item"><a href="#contacto" class="main-nav__link">Contacto</a></li>
-
-          <!-- Login is replaced by the session state (name + logout) from js/auth.js -->
-          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
-
-          <!-- Cart counter, kept in sync by js/cart.js on every page -->
-          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
-
+          <!-- Cart counter, kept in sync by js/cart.js -->
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link main-nav__link--cart">Carrito <span class="main-nav__badge" data-carrito-contador>0</span></a></li>
+          <!-- Session state (name + logout) filled by js/auth.js -->
+          <li class="main-nav__item main-nav__item--session" id="nav-sesion"><a href="login.html" class="main-nav__link">Login</a></li>
         </ul>
-        <a href="checkout.html" class="main-nav__cta button button--primary">Checkout</a>
-
       </nav>
     </div>
   </header>
@@ -145,9 +125,12 @@
       <nav class="site-footer__section footer-nav" aria-label="Navegación del pie de página">
         <h2 class="site-footer__title">Enlaces</h2>
         <ul class="footer-nav__list">
-          <li class="footer-nav__item"><a href="#inicio" class="footer-nav__link">Inicio</a></li>
-          <li class="footer-nav__item"><a href="#caracteristicas" class="footer-nav__link">Características</a></li>
-          <li class="footer-nav__item"><a href="#productos" class="footer-nav__link">Menú</a></li>
+          <li class="footer-nav__item"><a href="index.html" class="footer-nav__link">Inicio</a></li>
+          <li class="footer-nav__item"><a href="menu.html" class="footer-nav__link">Menú</a></li>
+          <li class="footer-nav__item"><a href="orders.html" class="footer-nav__link">Mis Pedidos</a></li>
+          <li class="footer-nav__item"><a href="checkout.html" class="footer-nav__link">Carrito</a></li>
+          <!-- CHANGE: Staff access moved from the public navbar to a discreet footer link. -->
+          <li class="footer-nav__item"><a href="/admin" class="footer-nav__link footer-nav__link--muted">Admin</a></li>
         </ul>
       </nav>
 

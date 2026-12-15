@@ -38,6 +38,8 @@ async function api(url, options) {
 function renderRow(orden) {
   const row = el('tr');
   row.dataset.id = orden.id_orden;
+  // CHANGE: Presentation-only hook so css/styles.css can color the row status badge.
+  row.dataset.estado = orden.estado;
 
   const folioCell = el('td');
   folioCell.append(el('strong', null, orden.folio));
@@ -76,7 +78,8 @@ function renderRow(orden) {
     select.append(option);
   }
   const stateCell = el('td');
-  stateCell.append(select);
+  // CHANGE: Read-only status badge (saved state) shown above the select.
+  stateCell.append(el('span', 'admin__status', orden.estado), select);
   row.append(stateCell);
 
   const button = el('button', 'button button--primary admin__btn-small', 'Guardar');

@@ -6,9 +6,7 @@
   <meta name="description" content="Iniciar sesión en Exquisi-Web para gestionar tus pre-pedidos.">
   <meta name="author" content="Equipo Exquisi-Web">
   <title>Iniciar Sesión | Exquisi-Web</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
+  <!-- CHANGE: Google Fonts removed; css/styles.css uses the system font stack (no external requests, CSP friendly). -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="page page--login">
@@ -25,15 +23,23 @@
         <span class="site-header__name">Exquisi-Web</span>
       </a>
 
+      <!--
+        CHANGE: Unified navigation plus a CSS-only mobile menu (hidden checkbox + label).
+        WHY: Same links on every view and no extra JavaScript to open the menu on phones.
+      -->
+      <input type="checkbox" id="nav-toggle" class="main-nav__toggle" aria-label="Mostrar u ocultar el menú de navegación">
+      <label for="nav-toggle" class="main-nav__burger" aria-hidden="true"><span class="main-nav__burger-bar"></span></label>
+
       <nav class="main-nav" aria-label="Navegación principal">
         <ul class="main-nav__list">
           <li class="main-nav__item"><a href="index.html" class="main-nav__link">Inicio</a></li>
           <li class="main-nav__item"><a href="menu.html" class="main-nav__link">Menú</a></li>
-          <!-- Login is replaced by the session state (name + logout) from js/auth.js -->
-          <li class="main-nav__item" id="nav-sesion"><a href="login.html" class="main-nav__link main-nav__link--active">Login</a></li>
-          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link">Carrito (<span data-carrito-contador>0</span>)</a></li>
+          <li class="main-nav__item"><a href="orders.html" class="main-nav__link">Mis Pedidos</a></li>
+          <!-- Cart counter, kept in sync by js/cart.js -->
+          <li class="main-nav__item"><a href="checkout.html" class="main-nav__link main-nav__link--cart">Carrito <span class="main-nav__badge" data-carrito-contador>0</span></a></li>
+          <!-- Session state (name + logout) filled by js/auth.js -->
+          <li class="main-nav__item main-nav__item--session" id="nav-sesion"><a href="login.html" class="main-nav__link main-nav__link--active">Login</a></li>
         </ul>
-        <a href="menu.html" class="main-nav__cta button button--primary">Hacer pre-pedido</a>
       </nav>
     </div>
   </header>
@@ -94,7 +100,10 @@
         <ul class="footer-nav__list">
           <li class="footer-nav__item"><a href="index.html" class="footer-nav__link">Inicio</a></li>
           <li class="footer-nav__item"><a href="menu.html" class="footer-nav__link">Menú</a></li>
-          <li class="footer-nav__item"><a href="login.html" class="footer-nav__link">Login</a></li>
+          <li class="footer-nav__item"><a href="orders.html" class="footer-nav__link">Mis Pedidos</a></li>
+          <li class="footer-nav__item"><a href="checkout.html" class="footer-nav__link">Carrito</a></li>
+          <!-- CHANGE: Staff access moved from the public navbar to a discreet footer link. -->
+          <li class="footer-nav__item"><a href="/admin" class="footer-nav__link footer-nav__link--muted">Admin</a></li>
         </ul>
       </nav>
 
