@@ -287,10 +287,14 @@ function validarFormulario() {
 
   const nombre = dom.nombre.value.trim();
   if (!nombre) {
-    return { mensaje: 'Indica el nombre de quien recoge el pedido.', campo: dom.nombre };
+    return { mensaje: 'Indica el nombre de quien recogerá el pedido.', campo: dom.nombre };
   }
-  if (nombre.length > MAX_NAME_LENGTH) {
-    return { mensaje: `El nombre no puede superar ${MAX_NAME_LENGTH} caracteres.`, campo: dom.nombre };
+  // Same rules and messages as src/middleware/validateOrder.js
+  if (nombre.length < MIN_NAME_LENGTH || nombre.length > MAX_NAME_LENGTH) {
+    return { mensaje: `El nombre de quien recoge debe tener entre ${MIN_NAME_LENGTH} y ${MAX_NAME_LENGTH} caracteres.`, campo: dom.nombre };
+  }
+  if (!NAME_PATTERN.test(nombre) || !HAS_LETTER_PATTERN.test(nombre)) {
+    return { mensaje: 'El nombre de quien recoge solo puede contener letras, espacios y signos básicos (\', ., -).', campo: dom.nombre };
   }
 
   const metodo = dom.form.elements.payment_method.value;

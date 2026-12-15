@@ -54,10 +54,6 @@
           <p class="login__description">Accede a tu cuenta para consultar y gestionar tus pre-pedidos.</p>
         </header>
 
-        <!-- 
-          CHANGE: Added action="index.html" to the form element.
-          WHY: Redirects the user to the home page (index.html) once they submit the login credentials.
-        -->
         <!-- js/auth.js validates the fields and submits to POST /api/auth/login; the action is a no-JS fallback -->
         <form class="login__form" action="/api/auth/login" method="POST" novalidate>
           <div class="login__group">

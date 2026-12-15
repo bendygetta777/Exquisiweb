@@ -2013,6 +2013,14 @@ tr[data-estado="Cancelado"] .admin__status::before {
   .admin__table td:nth-child(5)::before { content: "Estado"; }
   .admin__table td:nth-child(6)::before { content: "Acción"; }
 
+  /* Menu table uses its own column labels */
+  .admin__table--menu td:nth-child(1)::before { content: "Platillo"; }
+  .admin__table--menu td:nth-child(2)::before { content: "Categoría"; }
+  .admin__table--menu td:nth-child(3)::before { content: "Precio"; }
+  .admin__table--menu td:nth-child(4)::before { content: "Tiempo"; }
+  .admin__table--menu td:nth-child(5)::before { content: "Estado"; }
+  .admin__table--menu td:nth-child(6)::before { content: "Acción"; }
+
   /* Loading and "no orders" rows span the whole card, without label */
   .admin__table td[colspan] {
     padding-left: 0;

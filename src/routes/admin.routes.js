@@ -13,4 +13,9 @@ router.get('/orders', adminController.listarOrdenes);
 router.patch('/orders/:id/status', adminController.actualizarEstadoOrden);
 router.get('/orders/:id/receipt', adminController.verComprobante);
 
+// Menu management
+router.get('/menu', adminController.listarMenuAdmin);
+router.post('/menu', adminController.crearPlatillo);
+router.patch('/menu/:id', adminController.actualizarPlatillo);
+
 export default router;

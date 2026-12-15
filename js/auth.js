@@ -25,7 +25,8 @@ export function obtenerUsuarioSesion() {
     if (!nombre) return null;
     return {
       nombre,
-      correo: typeof parsed.correo === 'string' ? parsed.correo : ''
+      correo: typeof parsed.correo === 'string' ? parsed.correo : '',
+      rol: typeof parsed.rol === 'string' ? parsed.rol : ''
     };
   } catch {
     return null;
@@ -36,7 +37,8 @@ function guardarUsuarioSesion(usuario) {
   try {
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
       nombre: usuario.nombre,
-      correo: usuario.correo || ''
+      correo: usuario.correo || '',
+      rol: usuario.rol || ''
     }));
   } catch {
     // Private mode or full storage: the page still works, only the navbar state is lost
@@ -71,12 +73,6 @@ export async function cerrarSesion() {
   } catch {
     // Offline: the local state is still cleared below
   }
-  try {
-    sessionStorage.removeItem(SESSION_STORAGE_KEY);
-  } catch {
-    // Ignore unavailable storage
-  }
-  renderNavSesion();
   limpiarAlmacenamientoCliente();
   renderNavSesion();
 }
@@ -109,7 +105,14 @@ export function renderNavSesion() {
     saludo.textContent = `Hola, ${usuario.nombre}`;
 
     const cerrar = crearEnlace('Cerrar sesión', GUEST_PAGE, { 'data-nav-logout': '', title: 'Cerrar la sesión de este usuario' });
-    slot.append(saludo, document.createTextNode(' · '), cerrar);
+    slot.append(saludo, document.createTextNode(' · '));
+
+    // Admins get a quick way back to the panel, except when already on /admin
+    if (usuario.rol === 'admin' && window.location.pathname !== '/admin') {
+      slot.append(crearEnlace('Panel', '/admin'), document.createTextNode(' · '));
+    }
+
+    slot.append(cerrar);
   });
 }
 
@@ -175,7 +178,8 @@ function iniciarFormularioLogin() {
         ? data.user.nombre.trim()
         : correo;
 
-      guardarUsuarioSesion({ nombre, correo });
+      const rol = typeof data?.user?.rol === 'string' ? data.user.rol : '';
+      guardarUsuarioSesion({ nombre, correo, rol });
       renderNavSesion();
       showMessage(message, data?.message || 'Acceso concedido.', true);
 
@@ -201,5 +205,41 @@ document.addEventListener('click', async (event) => {
   window.location.assign(GUEST_PAGE);
 });
 
+// Sync the local session copy with the real server session on every page load
+async function sincronizarSesionServidor() {
+  try {
+    const response = await fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' });
+    if (!response.ok) return;
+    const data = await response.json();
+    const serverUser = data?.user;
+    const localUser = obtenerUsuarioSesion();
+
+    if (!serverUser) {
+      if (localUser) {
+        try {
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        } catch {
+          // Ignore unavailable storage
+        }
+        renderNavSesion();
+      }
+      return;
+    }
+
+    const nombre = typeof serverUser.nombre === 'string' ? serverUser.nombre.trim() : '';
+    const rol = typeof serverUser.rol === 'string' ? serverUser.rol : '';
+    if (!nombre) return;
+
+    const changed = !localUser || localUser.nombre !== nombre || localUser.rol !== rol;
+    if (changed) {
+      guardarUsuarioSesion({ nombre, correo: localUser?.correo || '', rol });
+      renderNavSesion();
+    }
+  } catch {
+    // Offline or invalid response: keep the local state
+  }
+}
+
 renderNavSesion();
 iniciarFormularioLogin();
+sincronizarSesionServidor();

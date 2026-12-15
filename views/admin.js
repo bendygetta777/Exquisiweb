@@ -4,10 +4,19 @@
 // The five states of the orders table (same text as the ENUM in the database)
 const ESTADOS = ['Pendiente', 'En preparación', 'Listo', 'Entregado', 'Cancelado'];
 const PAYMENT_LABELS = { efectivo: 'Efectivo', transferencia: 'Transferencia' };
+const DISH_TYPE_LABELS = { taco: 'Taco', burrito: 'Burrito', mollete: 'Mollete', extra: 'Extra' };
+const DISH_TYPES = Object.keys(DISH_TYPE_LABELS);
+const MIN_DISH_NAME_LENGTH = 3;
+const MAX_DISH_NAME_LENGTH = 80;
+const MAX_DISH_PRICE = 9999.99;
+const MIN_PREP_TIME = 1;
+const MAX_PREP_TIME = 120;
 
 const body = document.getElementById('orders-body');
 const message = document.getElementById('admin-message');
 const filter = document.getElementById('filter-status');
+const menuBody = document.getElementById('menu-admin-body');
+const menuForm = document.getElementById('menu-form');
 const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
 function el(tag, className, text) {
@@ -23,15 +32,40 @@ function showMessage(text, isError) {
   message.hidden = !text;
 }
 
-// 401/403 means the session is gone or not an admin: go back to login
+// Remove every client-side key related to the user session, cart, checkout and local orders
+function clearClientSession() {
+  try {
+    sessionStorage.removeItem('exquisiweb.usuario');
+    Object.keys(sessionStorage)
+      .filter((key) => key.startsWith('exquisiweb.checkout.'))
+      .forEach((key) => sessionStorage.removeItem(key));
+  } catch {
+    // Ignore unavailable sessionStorage
+  }
+
+  try {
+    localStorage.removeItem('exquisiweb.carrito');
+    localStorage.removeItem('exquisiweb.ordenes');
+  } catch {
+    // Ignore unavailable localStorage
+  }
+}
+
+// 401/403 means the session is gone or not an admin: clear storage and go back to login
 async function api(url, options) {
   const response = await fetch(url, { credentials: 'same-origin', ...options });
   if (response.status === 401 || response.status === 403) {
+    clearClientSession();
     window.location.assign('/login.html');
     throw new Error('unauthorized');
   }
-  const data = await response.json();
-  if (!response.ok || !data.ok) throw new Error(data.message || 'Error inesperado.');
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('No se pudo interpretar la respuesta del servidor.');
+  }
+  if (!response.ok || !data?.ok) throw new Error(data?.message || 'Error inesperado.');
   return data;
 }
 
@@ -127,11 +161,148 @@ async function loadOrders(keepMessage) {
   }
 }
 
+function renderMenuRow(platillo) {
+  const row = el('tr');
+  row.dataset.id = platillo.id_platillo;
+
+  const nameCell = el('td');
+  nameCell.append(el('strong', null, platillo.nombre));
+  row.append(nameCell);
+
+  row.append(el('td', null, DISH_TYPE_LABELS[platillo.tipo] || platillo.tipo));
+  row.append(el('td', null, money.format(platillo.precio)));
+  row.append(el('td', null, `${platillo.tiempo_preparacion} min`));
+
+  const statusText = platillo.disponible ? 'Disponible' : 'Agotado';
+  const statusCell = el('td');
+  statusCell.append(el('span', 'admin__badge', statusText));
+  row.append(statusCell);
+
+  const toggleButton = el(
+    'button',
+    'button button--secondary admin__btn-small',
+    platillo.disponible ? 'Marcar agotado' : 'Marcar disponible'
+  );
+  toggleButton.type = 'button';
+  toggleButton.addEventListener('click', async () => {
+    toggleButton.disabled = true;
+    try {
+      await api(`/api/admin/menu/${platillo.id_platillo}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ disponible: !platillo.disponible })
+      });
+      showMessage(`${platillo.nombre}: ${platillo.disponible ? 'Agotado' : 'Disponible'}.`, false);
+      await loadMenu(true);
+    } catch (err) {
+      if (err.message !== 'unauthorized') showMessage(err.message, true);
+    } finally {
+      toggleButton.disabled = false;
+    }
+  });
+
+  const actionCell = el('td');
+  actionCell.append(toggleButton);
+  row.append(actionCell);
+  return row;
+}
+
+async function loadMenu(keepMessage) {
+  if (!keepMessage) showMessage('');
+  try {
+    const { platillos } = await api('/api/admin/menu');
+    menuBody.replaceChildren();
+    if (!platillos.length) {
+      const empty = el('tr');
+      const cell = el('td', null, 'No hay platillos registrados.');
+      cell.colSpan = 6;
+      empty.append(cell);
+      menuBody.append(empty);
+      return;
+    }
+    menuBody.append(...platillos.map(renderMenuRow));
+  } catch (err) {
+    if (err.message !== 'unauthorized') showMessage(err.message, true);
+  }
+}
+
+menuForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const nombre = menuForm.elements.dish_name.value.trim();
+  if (nombre.length < MIN_DISH_NAME_LENGTH || nombre.length > MAX_DISH_NAME_LENGTH) {
+    showMessage(`El nombre del platillo debe tener entre ${MIN_DISH_NAME_LENGTH} y ${MAX_DISH_NAME_LENGTH} caracteres.`, true);
+    menuForm.elements.dish_name.focus();
+    return;
+  }
+
+  const tipo = menuForm.elements.dish_type.value;
+  if (!DISH_TYPES.includes(tipo)) {
+    showMessage('Elige una categoría válida: taco, burrito, mollete o extra.', true);
+    menuForm.elements.dish_type.focus();
+    return;
+  }
+
+  const precio = Number(menuForm.elements.dish_price.value);
+  if (!Number.isFinite(precio) || precio <= 0 || precio > MAX_DISH_PRICE) {
+    showMessage(`El precio debe ser un número mayor que 0 y menor o igual a ${MAX_DISH_PRICE}.`, true);
+    menuForm.elements.dish_price.focus();
+    return;
+  }
+
+  const tiempoPreparacion = Number(menuForm.elements.dish_prep_time.value);
+  if (!Number.isInteger(tiempoPreparacion) || tiempoPreparacion < MIN_PREP_TIME || tiempoPreparacion > MAX_PREP_TIME) {
+    showMessage(`El tiempo de preparación debe ser un entero entre ${MIN_PREP_TIME} y ${MAX_PREP_TIME} minutos.`, true);
+    menuForm.elements.dish_prep_time.focus();
+    return;
+  }
+
+  const estado = menuForm.elements.dish_status.value;
+  if (estado !== 'disponible' && estado !== 'agotado') {
+    showMessage('Elige una disponibilidad válida.', true);
+    menuForm.elements.dish_status.focus();
+    return;
+  }
+
+  const submitButton = menuForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const data = await api('/api/admin/menu', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nombre,
+        tipo,
+        precio,
+        tiempo_preparacion: tiempoPreparacion,
+        disponible: estado === 'disponible'
+      })
+    });
+    showMessage(data?.message || 'Platillo agregado al menú.', false);
+    menuForm.reset();
+    await loadMenu(true);
+  } catch (err) {
+    if (err.message !== 'unauthorized') showMessage(err.message, true);
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
 filter.addEventListener('change', () => loadOrders());
-document.getElementById('refresh').addEventListener('click', () => loadOrders());
+document.getElementById('refresh').addEventListener('click', () => {
+  loadOrders();
+  loadMenu();
+});
 document.getElementById('logout').addEventListener('click', async () => {
-  await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-  window.location.assign('/login.html');
+  try {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+  } catch {
+    // Offline: still clear local state and redirect
+  } finally {
+    clearClientSession();
+    window.location.assign('/login.html');
+  }
 });
 
 loadOrders();
+loadMenu();

@@ -22,6 +22,12 @@ Exquisiweb solves operational bottlenecks and long waiting lines during peak hou
 
 ---
 
+## 🔐 Local Test Credentials
+
+The sample accounts in `database/seed.sql` are for local development and testing only. Remove or replace them and rotate all passwords before deploying to production.
+
+---
+
 ## 🌿 Git Branching Strategy
 
 This repository follows the **Gitflow** branching model:

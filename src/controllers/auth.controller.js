@@ -46,7 +46,7 @@ export async function login(req, res, next) {
         return res.json({
           ok: true,
           message: 'Acceso concedido.',
-          user: { nombre: user.nombre },
+          user: { nombre: user.nombre, rol: user.rol },
           redirect: user.rol === 'admin' ? '/admin' : '/catalogo'
         });
       });
@@ -54,6 +54,17 @@ export async function login(req, res, next) {
   } catch (error) {
     return next(error);
   }
+}
+
+// GET /api/auth/me - current session user; guests get 200 with user: null to avoid console 401s
+export function me(req, res) {
+  res.set('Cache-Control', 'no-store');
+  return res.json({
+    ok: true,
+    user: req.session?.user
+      ? { nombre: req.session.user.nombre, rol: req.session.user.rol }
+      : null
+  });
 }
 
 // POST /api/auth/logout
